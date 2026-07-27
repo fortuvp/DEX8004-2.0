@@ -54,6 +54,9 @@ describe("requested UI copy and navigation", () => {
     expect(builder).toContain("Are you sure this list is ready?");
     expect(builder).toContain("the stake token cannot be updated after list creation");
     expect(builder).toContain("Save this registry address now");
+    expect(builder).toContain("Registry contract address");
+    expect(builder).toContain("Curate registry link");
+    expect(builder).toContain("Open registry in Curate");
     expect(builder).toContain("Only the selected governor can make changes");
   });
 

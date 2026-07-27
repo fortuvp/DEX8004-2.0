@@ -274,12 +274,12 @@ export default function StakeCurateBuilderPage() {
     await deploy();
   }
 
-  async function copyRegistryAddress(registryAddress: string) {
+  async function copyDeploymentValue(value: string, successMessage: string) {
     try {
-      await navigator.clipboard.writeText(registryAddress);
-      toast.success("Registry address copied.");
+      await navigator.clipboard.writeText(value);
+      toast.success(successMessage);
     } catch {
-      toast.error("Could not copy the registry address.");
+      toast.error("Could not copy this value.");
     }
   }
 
@@ -424,17 +424,59 @@ export default function StakeCurateBuilderPage() {
                   </p>
                 </div>
               </div>
-              <code className="mt-4 block break-all border border-white/10 bg-black/25 p-3 text-xs text-white/75">
+              <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.14em] text-amber-100/55">
+                Registry contract address
+              </p>
+              <code className="mt-2 block break-all border border-white/10 bg-black/25 p-3 text-xs text-white/75">
                 {deployed.address}
               </code>
-              <Button
-                type="button"
-                variant="outline"
-                className="mt-3 w-full border-amber-200/20 bg-amber-100/[0.04] text-amber-50 hover:bg-amber-100/[0.08]"
-                onClick={() => copyRegistryAddress(deployed.address)}
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="border-amber-200/20 bg-amber-100/[0.04] text-amber-50 hover:bg-amber-100/[0.08]"
+                  onClick={() => copyDeploymentValue(deployed.address, "Registry address copied.")}
+                >
+                  <Copy className="h-4 w-4" /> Copy address
+                </Button>
+                <Button asChild variant="outline" className="border-amber-200/20 bg-amber-100/[0.04] text-amber-50 hover:bg-amber-100/[0.08]">
+                  <a href={`${deployment.explorerBaseUrl}/address/${deployed.address}`} target="_blank" rel="noreferrer">
+                    View contract <ExternalLink />
+                  </a>
+                </Button>
+              </div>
+            </div>
+            <div className="mt-4 border border-cyan-300/20 bg-cyan-300/[0.045] p-4 text-left">
+              <p className="text-sm font-semibold text-cyan-100">Browse your registry in Curate</p>
+              <p className="mt-1 text-xs leading-5 text-cyan-50/60">
+                This direct link opens the new list immediately in the Curate interface.
+              </p>
+              <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.14em] text-cyan-100/50">
+                Curate registry link
+              </p>
+              <a
+                href={curateUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-2 block break-all border border-cyan-200/15 bg-black/25 p-3 font-mono text-[11px] leading-5 text-cyan-100/75 transition hover:border-cyan-200/30 hover:text-cyan-50"
               >
-                <Copy className="h-4 w-4" /> Copy registry address
-              </Button>
+                {curateUrl}
+              </a>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                <Button asChild className="bg-cyan-300 text-[#041014] hover:bg-cyan-200">
+                  <a href={curateUrl} target="_blank" rel="noreferrer">
+                    Open registry in Curate <ExternalLink />
+                  </a>
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="border-cyan-200/20 bg-cyan-100/[0.04] text-cyan-50 hover:bg-cyan-100/[0.08]"
+                  onClick={() => copyDeploymentValue(curateUrl, "Curate registry link copied.")}
+                >
+                  <Copy className="h-4 w-4" /> Copy Curate link
+                </Button>
+              </div>
             </div>
             <div className="mt-4 border border-violet-300/20 bg-violet-300/[0.045] p-4 text-left">
               <p className="text-sm font-semibold text-violet-100">Only the selected governor can make changes</p>
@@ -446,14 +488,9 @@ export default function StakeCurateBuilderPage() {
               </code>
             </div>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <Button asChild className="bg-cyan-300 text-[#041014] hover:bg-cyan-200">
-                <a href={curateUrl} target="_blank" rel="noreferrer">
-                  Open in Curate <ExternalLink />
-                </a>
-              </Button>
               <Button asChild variant="outline" className="border-white/15 bg-white/[0.035]">
                 <a href={`${deployment.explorerBaseUrl}/tx/${deployed.hash}`} target="_blank" rel="noreferrer">
-                  View transaction <ExternalLink />
+                  View deployment transaction <ExternalLink />
                 </a>
               </Button>
             </div>
