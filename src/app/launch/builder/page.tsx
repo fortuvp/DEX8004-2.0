@@ -18,7 +18,6 @@ import {
   Rocket,
   ShieldCheck,
   Trash2,
-  WalletCards,
 } from "lucide-react";
 import { decodeEventLog, isAddress, parseUnits } from "viem";
 import { useAccount, useChainId, usePublicClient, useWriteContract } from "wagmi";
@@ -26,7 +25,6 @@ import { toast } from "sonner";
 
 import { ConnectButton } from "@/components/web3/connect-button";
 import { useVerificationEnvironment } from "@/components/verification-environment-provider";
-import { ATLAS_ROLES, useAtlasBuilder } from "@/components/atlas-builder-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,6 +36,7 @@ import {
 import { PERMANENT_GTCR_FACTORY_ABI } from "@/lib/abi/permanent-gtcr-factory";
 import { ERC20_ABI } from "@/lib/abi/erc20";
 import { executeConfirmedTransaction } from "@/lib/confirmed-transaction";
+import { uploadFileToIpfs, uploadJsonToIpfs } from "@/lib/ipfs";
 import {
   HIDDEN_VOTE_COURT_ID,
   PGTCR_COLUMN_TYPES,
@@ -125,12 +124,6 @@ export default function StakeCurateBuilderPage() {
   const walletChainId = useChainId();
   const publicClient = usePublicClient({ chainId: supportedChainId });
   const { writeContractAsync } = useWriteContract();
-  const {
-    isVerified: isAtlasVerified,
-    isSigningIn: isAtlasSigningIn,
-    authoriseUser,
-    uploadFile: uploadFileToAtlas,
-  } = useAtlasBuilder();
   const [step, setStep] = React.useState(1);
   const [state, setState] = React.useState<PgtcrBuilderState>(() => createPgtcrBuilderState(11155111));
   const [storageReady, setStorageReady] = React.useState(false);
@@ -194,37 +187,15 @@ export default function StakeCurateBuilderPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  async function signInToAtlas() {
-    if (!isConnected || !address) {
-      toast.error("Connect your wallet before signing in to Atlas.");
-      return;
-    }
-    try {
-      toast.message("Sign the SIWE message in your wallet.");
-      await authoriseUser();
-      toast.success("Signed in to Kleros Atlas.");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Atlas sign-in failed.");
-    }
-  }
-
   async function handleUpload(kind: "logo" | "policy", file?: File) {
     if (!file) return;
-    if (!isAtlasVerified) {
-      toast.error("Sign in to Kleros Atlas before uploading.");
-      return;
-    }
     if (kind === "logo" && !file.type.startsWith("image/")) {
       toast.error("The logo must be an image.");
       return;
     }
     setUploading(kind);
     try {
-      const uri = await uploadFileToAtlas(
-        file,
-        kind === "logo" ? ATLAS_ROLES.logo : ATLAS_ROLES.policy
-      );
-      if (!uri) throw new Error("Atlas did not return an IPFS path. Sign in and try again.");
+      const uri = await uploadFileToIpfs(file, { operation: "evidence" });
       update(kind === "logo" ? "tcrLogo" : "tcrPrimaryDocument", uri);
       toast.success(kind === "logo" ? "Logo uploaded to IPFS." : "Policy uploaded to IPFS.");
     } catch (error) {
@@ -276,10 +247,6 @@ export default function StakeCurateBuilderPage() {
       toast.error("Connect the wallet that will deploy this list.");
       return;
     }
-    if (!isAtlasVerified) {
-      toast.error("Sign in to Kleros Atlas before deploying.");
-      return;
-    }
     if (walletChainId !== supportedChainId) {
       toast.error(`Switch your wallet to ${deployment.chainName}.`);
       return;
@@ -309,14 +276,11 @@ export default function StakeCurateBuilderPage() {
       ]);
       if (Number(decimals) > 255) throw new Error("The stake token returned invalid decimals.");
 
-      toast.message("Uploading the final list policy through Kleros Atlas…");
-      const metaEvidenceFile = new File(
-        [JSON.stringify(buildPgtcrMetaEvidence(state))],
-        "meta-evidence.json",
-        { type: "application/json" }
-      );
-      const metaEvidenceUri = await uploadFileToAtlas(metaEvidenceFile, ATLAS_ROLES.curateItemFile);
-      if (!metaEvidenceUri) throw new Error("Atlas did not return the meta-evidence IPFS path.");
+      toast.message("Uploading the final list policy to IPFS…");
+      const metaEvidenceUri = await uploadJsonToIpfs(buildPgtcrMetaEvidence(state), {
+        operation: "evidence",
+        filename: "meta-evidence.json",
+      });
 
       const factory = PGTCR_FACTORY_CONFIG[supportedChainId];
       const periods = [
@@ -495,10 +459,6 @@ export default function StakeCurateBuilderPage() {
                 update={update}
                 uploading={uploading}
                 onUpload={handleUpload}
-                atlasVerified={isAtlasVerified}
-                atlasSigningIn={isAtlasSigningIn}
-                walletConnected={isConnected}
-                onAtlasSignIn={signInToAtlas}
               />
             ) : null}
             {step === 2 ? (
@@ -518,7 +478,6 @@ export default function StakeCurateBuilderPage() {
                 chainName={deployment.chainName}
                 onEnvironmentChange={setEnvironment}
                 walletReady={Boolean(isConnected && walletChainId === supportedChainId)}
-                atlasVerified={isAtlasVerified}
               />
             ) : null}
 
@@ -536,22 +495,12 @@ export default function StakeCurateBuilderPage() {
                 <Button type="button" className="bg-cyan-300 text-[#041014] hover:bg-cyan-200" onClick={goNext}>
                   Continue <ArrowRight />
                 </Button>
-              ) : isConnected && walletChainId === supportedChainId && !isAtlasVerified ? (
-                <Button
-                  type="button"
-                  className="bg-cyan-300 text-[#041014] hover:bg-cyan-200"
-                  onClick={signInToAtlas}
-                  disabled={isAtlasSigningIn}
-                >
-                  {isAtlasSigningIn ? <Loader2 className="animate-spin" /> : <WalletCards />}
-                  {isAtlasSigningIn ? "Signing in…" : "Sign in to Atlas"}
-                </Button>
               ) : (
                 <Button
                   type="button"
                   className="bg-cyan-300 text-[#041014] hover:bg-cyan-200"
                   onClick={deploy}
-                  disabled={deploying || !isConnected || walletChainId !== supportedChainId || !isAtlasVerified}
+                  disabled={deploying || !isConnected || walletChainId !== supportedChainId}
                 >
                   {deploying ? <Loader2 className="animate-spin" /> : <Rocket />}
                   {deploying ? "Deploying…" : "Deploy Stake Curate list"}
@@ -571,18 +520,7 @@ export default function StakeCurateBuilderPage() {
             <div className="border border-white/10 p-5">
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/35">Saved locally</p>
               <p className="mt-2 text-xs leading-5 text-white/50">
-                Your draft stays in this browser for {deployment.chainName}. Atlas uploads authenticated files and final metadata to IPFS.
-              </p>
-            </div>
-            <div className={`border p-5 ${isAtlasVerified ? "border-emerald-300/20 bg-emerald-300/[0.035]" : "border-amber-300/20 bg-amber-300/[0.035]"}`}>
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-semibold">Atlas uploads</p>
-                <Badge className={isAtlasVerified ? "border-emerald-300/25 bg-emerald-300/10 text-emerald-100" : "border-amber-300/25 bg-amber-300/10 text-amber-100"}>
-                  {isAtlasVerified ? "SIGNED IN" : "SIWE REQUIRED"}
-                </Badge>
-              </div>
-              <p className="mt-2 text-xs leading-5 text-white/50">
-                Files and deployment metadata use Kleros Atlas with wallet authentication.
+                Your draft stays in this browser for {deployment.chainName}. Files and final metadata are uploaded to IPFS.
               </p>
             </div>
           </aside>
@@ -597,19 +535,11 @@ function StepOne({
   update,
   uploading,
   onUpload,
-  atlasVerified,
-  atlasSigningIn,
-  walletConnected,
-  onAtlasSignIn,
 }: {
   state: PgtcrBuilderState;
   update: <K extends keyof PgtcrBuilderState>(key: K, value: PgtcrBuilderState[K]) => void;
   uploading: "logo" | "policy" | null;
   onUpload: (kind: "logo" | "policy", file?: File) => void;
-  atlasVerified: boolean;
-  atlasSigningIn: boolean;
-  walletConnected: boolean;
-  onAtlasSignIn: () => void;
 }) {
   return (
     <div>
@@ -646,16 +576,12 @@ function StepOne({
           <UploadField
             icon={ImageIcon}
             label="Certificate logo"
-            help="The public PNG or SVG used to identify this certificate. Atlas validates and uploads it to IPFS."
+            help="The public PNG or SVG used to identify this certificate. It is uploaded to IPFS."
             accept=".png,.svg,image/png,image/svg+xml"
             value={state.tcrLogo}
             busy={uploading === "logo"}
             onValueChange={(value) => update("tcrLogo", value)}
             onFile={(file) => onUpload("logo", file)}
-            atlasVerified={atlasVerified}
-            atlasSigningIn={atlasSigningIn}
-            walletConnected={walletConnected}
-            onAtlasSignIn={onAtlasSignIn}
           />
           <UploadField
             icon={FileText}
@@ -666,10 +592,6 @@ function StepOne({
             busy={uploading === "policy"}
             onValueChange={(value) => update("tcrPrimaryDocument", value)}
             onFile={(file) => onUpload("policy", file)}
-            atlasVerified={atlasVerified}
-            atlasSigningIn={atlasSigningIn}
-            walletConnected={walletConnected}
-            onAtlasSignIn={onAtlasSignIn}
           />
         </div>
       </div>
@@ -826,7 +748,6 @@ function StepThree({
   chainName,
   onEnvironmentChange,
   walletReady,
-  atlasVerified,
 }: {
   state: PgtcrBuilderState;
   update: <K extends keyof PgtcrBuilderState>(key: K, value: PgtcrBuilderState[K]) => void;
@@ -834,7 +755,6 @@ function StepThree({
   chainName: string;
   onEnvironmentChange: (environment: "testnet" | "mainnet") => void;
   walletReady: boolean;
-  atlasVerified: boolean;
 }) {
   const settings: Array<{ key: keyof PgtcrBuilderState; label: string; suffix: string; help: string }> = [
     {
@@ -923,7 +843,6 @@ function StepThree({
         <ReviewItem label="Entries" value={`${state.itemNamePlural} · ${state.columns.length} field${state.columns.length === 1 ? "" : "s"}`} />
         <ReviewItem label="Minimum stake" value={`${state.submissionMinDeposit} token units`} />
         <ReviewItem label="Wallet" value={walletReady ? "Connected to correct network" : "Connect or switch network"} tone={walletReady ? "good" : "warning"} />
-        <ReviewItem label="Atlas" value={atlasVerified ? "SIWE authenticated" : "Sign-in required for IPFS"} tone={atlasVerified ? "good" : "warning"} />
         <ReviewItem label="Court" value={`Curate Hidden Vote · ID ${HIDDEN_VOTE_COURT_ID}`} />
       </div>
 
@@ -1064,10 +983,6 @@ function UploadField({
   busy,
   onValueChange,
   onFile,
-  atlasVerified,
-  atlasSigningIn,
-  walletConnected,
-  onAtlasSignIn,
 }: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
@@ -1077,10 +992,6 @@ function UploadField({
   busy: boolean;
   onValueChange: (value: string) => void;
   onFile: (file?: File) => void;
-  atlasVerified: boolean;
-  atlasSigningIn: boolean;
-  walletConnected: boolean;
-  onAtlasSignIn: () => void;
 }) {
   return (
     <div className="border border-white/10 bg-black/15 p-4">
@@ -1089,24 +1000,11 @@ function UploadField({
         <span className="border-b border-dotted border-white/25">{label}</span>
         <HelpTip text={help} />
       </p>
-      {atlasVerified ? (
-        <label className="mt-4 flex h-9 cursor-pointer items-center justify-center rounded-md border border-white/15 bg-white/[0.035] text-xs font-medium text-white/65 transition hover:border-cyan-300/30 hover:text-white">
-          {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-          {busy ? "Uploading through Atlas…" : "Choose file"}
-          <input type="file" accept={accept} className="sr-only" disabled={busy} onChange={(event) => onFile(event.target.files?.[0])} />
-        </label>
-      ) : (
-        <Button
-          type="button"
-          variant="outline"
-          className="mt-4 w-full border-amber-300/20 bg-amber-300/[0.04] text-xs text-amber-100 hover:bg-amber-300/[0.08]"
-          disabled={!walletConnected || atlasSigningIn}
-          onClick={onAtlasSignIn}
-        >
-          {atlasSigningIn ? <Loader2 className="animate-spin" /> : <WalletCards />}
-          {!walletConnected ? "Connect wallet to upload" : atlasSigningIn ? "Signing in…" : "Sign in to Atlas"}
-        </Button>
-      )}
+      <label className="mt-4 flex h-9 cursor-pointer items-center justify-center rounded-md border border-white/15 bg-white/[0.035] text-xs font-medium text-white/65 transition hover:border-cyan-300/30 hover:text-white">
+        {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+        {busy ? "Uploading…" : "Choose file"}
+        <input type="file" accept={accept} className="sr-only" disabled={busy} onChange={(event) => onFile(event.target.files?.[0])} />
+      </label>
       <div className="my-3 flex items-center gap-3 text-[10px] text-white/25 before:h-px before:flex-1 before:bg-white/10 after:h-px after:flex-1 after:bg-white/10">OR</div>
       <Input
         value={value}
