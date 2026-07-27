@@ -576,8 +576,8 @@ function StepOne({
           <UploadField
             icon={ImageIcon}
             label="Certificate logo"
-            help="The public PNG or SVG used to identify this certificate. It is uploaded to IPFS."
-            accept=".png,.svg,image/png,image/svg+xml"
+            help="The public JPEG, PNG, or SVG used to identify this certificate. It is uploaded to IPFS."
+            accept=".jpg,.jpeg,.png,.svg,image/jpeg,image/png,image/svg+xml"
             value={state.tcrLogo}
             busy={uploading === "logo"}
             onValueChange={(value) => update("tcrLogo", value)}
