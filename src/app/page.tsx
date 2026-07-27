@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   Activity,
@@ -148,15 +149,77 @@ export default function HomePage() {
       <main className="container mx-auto max-w-[1200px] px-5 py-12 sm:px-8 sm:py-16 lg:py-20">
         <section className="pb-16 pt-8 sm:pb-20 sm:pt-12 lg:pb-24 lg:pt-16">
           <div className="mx-auto max-w-5xl text-center">
-            <h1
-              className="text-[clamp(3.25rem,8vw,6.75rem)] leading-[0.94] tracking-[-0.055em]"
-              style={{ fontFamily: "var(--font-agent-reputation)" }}
-            >
-              <span className="block font-medium text-[#f8fafc] sm:inline">Agent</span>{" "}
-              <span className="block bg-gradient-to-br from-[#8be7ff] via-[#55d6ff] to-[#4db8ff] bg-clip-text font-semibold text-transparent drop-shadow-[0_0_24px_rgba(85,214,255,0.14)] sm:inline">
-                Reputation
-              </span>
-            </h1>
+            <div className="inline-flex flex-col items-center">
+              <h1 style={{ fontFamily: "var(--font-agent-display)" }}>
+                <span className="block pl-[0.28em] text-[clamp(1.15rem,2.4vw,1.85rem)] font-semibold uppercase leading-none tracking-[0.28em] text-white/48">
+                  Agent
+                </span>{" "}
+                <span className="mt-2 block text-[clamp(3rem,8.6vw,7.15rem)] font-bold leading-[0.82] tracking-[-0.07em] text-[#f4f7f9] [text-shadow:0_10px_40px_rgba(0,0,0,0.3)]">
+                  Reputation
+                </span>
+              </h1>
+              <div className="mt-6 inline-flex items-center gap-2.5 sm:mt-7">
+                <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-white/30">by</span>
+                <Image
+                  src="/brand/kleros-white.svg"
+                  alt="Kleros"
+                  width={185}
+                  height={48}
+                  className="h-[15px] w-auto opacity-[0.62] sm:h-[18px]"
+                  priority
+                />
+              </div>
+            </div>
+          </div>
+
+          <div
+            className="mx-auto mt-16 flex max-w-5xl flex-col items-center text-center sm:mt-20"
+            aria-label="Organizations and universities that have worked with Kleros"
+          >
+            <p className="text-[10px] font-semibold uppercase tracking-[0.42em] text-white/35 sm:text-[11px]">
+              Trusted by
+            </p>
+
+            <div className="mt-8 flex w-full items-center justify-center gap-x-2 sm:gap-x-8 lg:gap-x-16">
+              <Image
+                src="/brand/trusted/european-commission.svg"
+                alt="European Commission"
+                width={380}
+                height={60}
+                className="h-auto w-24 sm:w-44 lg:w-[14.5rem]"
+              />
+              <Image
+                src="/brand/trusted/thomson-reuters.svg"
+                alt="Thomson Reuters"
+                width={502}
+                height={40}
+                className="h-auto w-[6.875rem] sm:w-48 lg:w-[15.5rem]"
+              />
+              <Image
+                src="/brand/trusted/bpifrance.svg"
+                alt="Bpifrance"
+                width={169}
+                height={48}
+                className="h-auto w-[3.25rem] sm:w-[5.25rem] lg:w-28"
+              />
+            </div>
+
+            <div className="mt-10 flex w-full items-center justify-center gap-x-6 sm:gap-x-16 lg:gap-x-36">
+              <Image
+                src="/brand/trusted/oxford.svg"
+                alt="University of Oxford"
+                width={190}
+                height={60}
+                className="h-auto w-[6.875rem] sm:w-36 lg:w-44"
+              />
+              <Image
+                src="/brand/trusted/stanford.png"
+                alt="Stanford Journal of Blockchain Law and Policy"
+                width={639}
+                height={200}
+                className="h-auto w-[8.375rem] rounded-sm sm:w-44 lg:w-[13.5rem]"
+              />
+            </div>
           </div>
 
           <div className="mx-auto mt-14 space-y-5 text-center sm:mt-16 sm:space-y-6">

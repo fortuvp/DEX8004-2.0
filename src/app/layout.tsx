@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Inter, Sora } from "next/font/google";
+import { Bricolage_Grotesque, Geist_Mono, Inter, Sora } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Web3Provider } from "@/components/web3/web3-provider";
@@ -22,6 +22,12 @@ const agentReputationSans = Sora({
   variable: "--font-agent-reputation",
   subsets: ["latin"],
   weight: ["500", "600"],
+});
+
+const agentDisplay = Bricolage_Grotesque({
+  variable: "--font-agent-display",
+  subsets: ["latin"],
+  weight: ["600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -47,7 +53,7 @@ export default function RootLayout({
         <link rel="agent-skill" type="text/markdown" href="/SKILL.md" title="Agent Reputation by Kleros agent skill" />
       </head>
       <body
-        className={`${appSans.variable} ${geistMono.variable} ${agentReputationSans.variable} antialiased`}
+        className={`${appSans.variable} ${geistMono.variable} ${agentReputationSans.variable} ${agentDisplay.variable} antialiased`}
       >
         <ThemeProvider
           attribute="class"
