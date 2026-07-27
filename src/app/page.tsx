@@ -342,7 +342,7 @@ export default function HomePage() {
         >
           <h3
             id="verified-data-providers"
-            className="mx-auto max-w-4xl text-[10px] font-semibold uppercase leading-relaxed tracking-[0.24em] text-white/35 sm:text-[11px]"
+            className="mx-auto max-w-5xl text-sm font-semibold uppercase leading-relaxed tracking-[0.2em] text-white/35 sm:text-[15.4px]"
           >
             Block explorers, wallets, and data providers already using Kleros verified data
           </h3>
@@ -353,14 +353,14 @@ export default function HomePage() {
               alt="Etherscan"
               width={380}
               height={84}
-              className="h-6 w-auto object-contain opacity-65 sm:h-9 lg:h-10"
+              className="h-6 w-auto object-contain opacity-65 sm:h-[3.15rem] lg:h-14"
             />
             <Image
               src="/brand/providers/blockscout.png"
               alt="Blockscout"
               width={1000}
               height={146}
-              className="h-5 w-auto object-contain opacity-65 sm:h-8 lg:h-9"
+              className="h-5 w-auto object-contain opacity-65 sm:h-[2.8rem] lg:h-[3.15rem]"
             />
           </div>
 
@@ -370,28 +370,28 @@ export default function HomePage() {
               alt="Otterscan"
               width={968}
               height={236}
-              className="h-3.5 w-auto object-contain opacity-65 sm:h-6 lg:h-7"
+              className="h-3.5 w-auto object-contain opacity-65 sm:h-[2.1rem] lg:h-[2.45rem]"
             />
             <Image
               src="/brand/providers/metamask.png"
               alt="MetaMask"
               width={254}
               height={126}
-              className="h-5 w-auto object-contain opacity-65 sm:h-8 lg:h-9"
+              className="h-5 w-auto object-contain opacity-65 sm:h-[2.8rem] lg:h-[3.15rem]"
             />
             <Image
               src="/brand/providers/ledger.png"
               alt="Ledger"
               width={312}
               height={84}
-              className="h-3.5 w-auto object-contain opacity-65 sm:h-6 lg:h-7"
+              className="h-3.5 w-auto object-contain opacity-65 sm:h-[2.1rem] lg:h-[2.45rem]"
             />
             <Image
               src="/brand/providers/routescan.png"
               alt="Routescan"
               width={1921}
               height={293}
-              className="h-3.5 w-auto object-contain opacity-65 sm:h-6 lg:h-7"
+              className="h-3.5 w-auto object-contain opacity-65 sm:h-[2.1rem] lg:h-[2.45rem]"
             />
           </div>
         </section>
