@@ -2,20 +2,36 @@
 
 import * as React from "react";
 import {
+  ArrowRight,
   BadgeCheck,
   Building2,
+  Bot,
+  ChevronRight,
+  Code2,
   Gauge,
+  Handshake,
   Landmark,
   LockKeyhole,
   Megaphone,
   Network,
   RefreshCw,
+  ShieldCheck,
   SlidersHorizontal,
+  Sparkles,
   TrendingUp,
 } from "lucide-react";
+import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 
 const CERTIFICATE_EXAMPLES = [
   "payment-ready agents",
@@ -34,6 +50,7 @@ const LIST_PREVIEW = [
 
 export default function LaunchPage() {
   const [exampleIndex, setExampleIndex] = React.useState(0);
+  const [contactOpen, setContactOpen] = React.useState(false);
 
   React.useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -43,6 +60,35 @@ export default function LaunchPage() {
     );
     return () => window.clearInterval(timer);
   }, []);
+
+  function scrollToBuildOptions() {
+    document.getElementById("build-options")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function openContactDraft(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const name = String(form.get("name") || "").trim();
+    const email = String(form.get("email") || "").trim();
+    const organization = String(form.get("organization") || "").trim();
+    const project = String(form.get("project") || "").trim();
+    const body = [
+      "Hello Kleros team,",
+      "",
+      "I would like help designing and launching an agent certificate.",
+      "",
+      `Name: ${name}`,
+      `Email: ${email}`,
+      `Organization: ${organization || "Not provided"}`,
+      "",
+      "What the certificate should verify:",
+      project,
+    ].join("\n");
+    window.location.href = `mailto:contact@kleros.io?subject=${encodeURIComponent(
+      "Agent certificate design request"
+    )}&body=${encodeURIComponent(body)}`;
+    setContactOpen(false);
+  }
 
   return (
     <div className="bg-[#05080d] text-white">
@@ -58,7 +104,12 @@ export default function LaunchPage() {
             Your requirements. Your reviewers. Your certificate.
           </p>
           <div className="mt-8">
-            <Button type="button" size="lg" className="bg-cyan-300 text-[#041014] hover:bg-cyan-200">
+            <Button
+              type="button"
+              size="lg"
+              className="bg-cyan-300 text-[#041014] hover:bg-cyan-200"
+              onClick={scrollToBuildOptions}
+            >
               Build Your Certificate
             </Button>
           </div>
@@ -103,27 +154,47 @@ export default function LaunchPage() {
           </div>
         </section>
 
-        <section className="border-b border-white/10 py-14">
-          <div className="max-w-3xl">
-            <h2 className="text-3xl font-semibold">Grant privileges only when the agent complies with your criteria.</h2>
-            <p className="mt-4 text-base leading-relaxed text-white/70">
-              A network can issue certificates only to agents that pass verification. Protection does not stop at approval: if an agent later violates the policy, goes rogue, or is compromised, anyone can flag it and trigger a transparent dispute that can revoke its certificate.
-            </p>
-          </div>
+        <section className="border-b border-white/10 py-14 sm:py-20">
+          <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+            <div className="max-w-lg">
+              <Badge className="border-cyan-300/20 bg-cyan-300/10 text-cyan-100">POLICY-BASED ACCESS</Badge>
+              <h2 className="mt-5 text-3xl font-semibold leading-tight sm:text-4xl">
+                Pass the policy. Keep the privilege.
+              </h2>
+              <p className="mt-5 text-base leading-relaxed text-white/65">
+                Certificates go only to agents that meet your rules. If behavior changes, anyone can flag the agent and a transparent dispute can revoke access.
+              </p>
+              <div className="mt-7 flex items-center gap-3 text-sm text-emerald-200">
+                <ShieldCheck className="h-5 w-5" />
+                Approval stays accountable after issuance.
+              </div>
+            </div>
 
-          <div className="mt-10 grid border-l border-t border-white/10 md:grid-cols-3">
-            <UseCase icon={TrendingUp} title="Trading" copy="Require tested strategies, risk limits, and transparent operators." />
-            <UseCase icon={Landmark} title="Financial services" copy="Use trust scores to identify agents approved for payments, loan underwriting, and other high-assurance workflows." />
-            <UseCase icon={LockKeyhole} title="Privacy" copy="Verify agents that handle user or A2A data responsibly by proving they do not retain or share it with third parties, or by providing TEE-backed attestations." />
+            <div className="divide-y divide-white/10 border-y border-white/10">
+              <UseCase icon={TrendingUp} title="Trading" copy="Tested strategies. Enforced risk limits. Transparent operators." />
+              <UseCase icon={Landmark} title="Financial services" copy="Approve agents for payments, underwriting, and other high-assurance workflows." />
+              <UseCase icon={LockKeyhole} title="Privacy" copy="Require no-retention or no-sharing proofs, or TEE-backed attestations." />
+            </div>
           </div>
         </section>
 
-        <section className="py-14">
-          <h2 className="text-3xl font-semibold">A certificate you control</h2>
-          <div className="mt-8 grid gap-px bg-white/10 md:grid-cols-3">
-            <Benefit icon={SlidersHorizontal} number="01" title="Define the criteria" copy="Choose the evidence, deposits, reviewers, and challenge rules." />
-            <Benefit icon={Building2} number="02" title="Issue your certificate" copy="Publish it under your brand and make it part of your product policy." />
-            <Benefit icon={BadgeCheck} number="03" title="Gate real benefits" copy="Use certificate membership for access, placement, or preferred terms." />
+        <section className="py-14 sm:py-20">
+          <div className="relative overflow-hidden border border-white/10 bg-white/[0.025] px-6 py-10 sm:px-10 lg:px-14">
+            <div className="pointer-events-none absolute -left-24 top-0 h-64 w-64 rounded-full bg-emerald-300/[0.055] blur-3xl" />
+            <div className="relative grid gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20">
+              <div>
+                <span className="font-mono text-xs uppercase tracking-[0.22em] text-emerald-200/70">Your governance</span>
+                <h2 className="mt-4 text-3xl font-semibold leading-tight sm:text-4xl">A certificate you control</h2>
+                <p className="mt-4 max-w-sm text-sm leading-6 text-white/55">
+                  One policy, from proof requirements to the benefits certificate holders receive.
+                </p>
+              </div>
+              <div className="relative space-y-8 before:absolute before:bottom-5 before:left-[1.15rem] before:top-5 before:w-px before:bg-gradient-to-b before:from-cyan-300/60 before:to-emerald-300/15">
+                <Benefit icon={SlidersHorizontal} number="01" title="Define" copy="Set evidence, stake, reviewers, and challenge rules." />
+                <Benefit icon={Building2} number="02" title="Issue" copy="Publish under your brand and product policy." />
+                <Benefit icon={BadgeCheck} number="03" title="Gate" copy="Use membership for access, placement, or preferred terms." />
+              </div>
+            </div>
           </div>
         </section>
 
@@ -135,7 +206,12 @@ export default function LaunchPage() {
               <p className="mt-5 text-base leading-relaxed text-white/65">
                 Cut due diligence costs while verifying more agents than anyone else.
               </p>
-              <Button type="button" size="lg" className="mt-7 bg-cyan-300 text-[#041014] hover:bg-cyan-200">
+              <Button
+                type="button"
+                size="lg"
+                className="mt-7 bg-cyan-300 text-[#041014] hover:bg-cyan-200"
+                onClick={scrollToBuildOptions}
+              >
                 Build Your Certificate
               </Button>
             </div>
@@ -160,17 +236,112 @@ export default function LaunchPage() {
           </div>
         </section>
 
+        <section id="build-options" className="scroll-mt-24 py-16 sm:py-24">
+          <div className="mx-auto max-w-3xl text-center">
+            <Badge className="border-cyan-300/20 bg-cyan-300/10 text-cyan-100">BUILD A CERTIFICATE</Badge>
+            <h2 className="mt-5 text-3xl font-semibold sm:text-5xl">Choose how you want to launch</h2>
+            <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/60">
+              Deploy it yourself, hand the work to your agent, or design it with the Kleros team.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-4 lg:grid-cols-3">
+            <BuildOption
+              icon={Code2}
+              eyebrow="01 · BUILD IT"
+              title="Do it permissionless"
+              copy="Create a Stake Curate list step by step and deploy it from your wallet."
+              accent="cyan"
+              action={
+                <Button asChild className="w-full bg-cyan-300 text-[#041014] hover:bg-cyan-200">
+                  <Link href="/launch/builder">
+                    Open builder <ArrowRight />
+                  </Link>
+                </Button>
+              }
+            />
+            <BuildOption
+              icon={Bot}
+              eyebrow="02 · DELEGATE IT"
+              title="Ask your agent"
+              copy="Give your agent the verified Kleros skills and let it prepare the workflow."
+              accent="emerald"
+              action={
+                <Button asChild variant="outline" className="w-full border-emerald-300/25 bg-emerald-300/[0.06] text-emerald-100 hover:bg-emerald-300/10">
+                  <Link href="/skills">
+                    Open agent skills <ChevronRight />
+                  </Link>
+                </Button>
+              }
+            />
+            <BuildOption
+              icon={Handshake}
+              eyebrow="03 · GET GUIDANCE"
+              title="Build it with Kleros"
+              copy="Work with the Kleros team to get the policy, incentives, and disputes right."
+              accent="violet"
+              action={
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full border-violet-300/25 bg-violet-300/[0.06] text-violet-100 hover:bg-violet-300/10"
+                  onClick={() => setContactOpen(true)}
+                >
+                  Contact the team <Sparkles />
+                </Button>
+              }
+            />
+          </div>
+        </section>
       </main>
+
+      <Dialog open={contactOpen} onOpenChange={setContactOpen}>
+        <DialogContent className="border-white/12 bg-[#090e15] text-white sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle className="text-2xl">Design it with Kleros</DialogTitle>
+            <p className="mt-2 text-sm leading-6 text-white/60">
+              Tell the team what your certificate should verify. Submitting opens a pre-filled email so you can review it before sending.
+            </p>
+          </DialogHeader>
+          <form className="space-y-4" onSubmit={openContactDraft}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <ContactField label="Name" name="name" required />
+              <ContactField label="Work email" name="email" type="email" required />
+            </div>
+            <ContactField label="Organization" name="organization" />
+            <label className="block space-y-2 text-sm font-medium text-white/80">
+              <span>What should the certificate verify?</span>
+              <textarea
+                name="project"
+                required
+                rows={5}
+                placeholder="The agents, evidence, privileges, and risks you have in mind…"
+                className="w-full resize-none rounded-md border border-white/12 bg-black/25 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30 focus:border-cyan-300/50 focus:ring-2 focus:ring-cyan-300/20"
+              />
+            </label>
+            <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+              <DialogClose asChild>
+                <Button type="button" variant="ghost" className="text-white/65 hover:text-white">Cancel</Button>
+              </DialogClose>
+              <Button type="submit" className="bg-cyan-300 text-[#041014] hover:bg-cyan-200">
+                Open email draft <ArrowRight />
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
 
 function UseCase({ icon: Icon, title, copy }: { icon: React.ComponentType<{ className?: string }>; title: string; copy: string }) {
   return (
-    <div className="min-h-44 border-b border-r border-white/10 p-6">
-      <Icon className="h-5 w-5 text-cyan-200" />
-      <h3 className="mt-5 text-lg font-semibold">{title}</h3>
-      <p className="mt-2 text-sm leading-relaxed text-white/60">{copy}</p>
+    <div className="group grid gap-4 py-6 sm:grid-cols-[3rem_9rem_1fr] sm:items-center">
+      <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.035] text-cyan-200 transition group-hover:border-cyan-300/25 group-hover:bg-cyan-300/[0.07]">
+        <Icon className="h-4.5 w-4.5" />
+      </div>
+      <h3 className="text-base font-semibold">{title}</h3>
+      <p className="text-sm leading-relaxed text-white/55">{copy}</p>
     </div>
   );
 }
@@ -187,14 +358,76 @@ function Benefit({
   copy: string;
 }) {
   return (
-    <div className="min-h-48 bg-[#05080d] p-6">
-      <div className="flex items-center justify-between">
-        <Icon className="h-5 w-5 text-emerald-200" />
-        <span className="font-mono text-xs text-white/35">{number}</span>
+    <div className="relative grid grid-cols-[2.4rem_1fr] gap-5">
+      <div className="relative z-10 flex h-9 w-9 items-center justify-center rounded-full border border-emerald-300/25 bg-[#09110f]">
+        <Icon className="h-4 w-4 text-emerald-200" />
       </div>
-      <h3 className="mt-6 text-lg font-semibold">{title}</h3>
-      <p className="mt-2 text-sm leading-relaxed text-white/60">{copy}</p>
+      <div className="pb-1">
+        <div className="flex items-baseline gap-3">
+          <span className="font-mono text-[10px] tracking-[0.16em] text-white/30">{number}</span>
+          <h3 className="text-lg font-semibold">{title}</h3>
+        </div>
+        <p className="mt-1.5 text-sm leading-relaxed text-white/55">{copy}</p>
+      </div>
     </div>
+  );
+}
+
+function BuildOption({
+  icon: Icon,
+  eyebrow,
+  title,
+  copy,
+  accent,
+  action,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  eyebrow: string;
+  title: string;
+  copy: string;
+  accent: "cyan" | "emerald" | "violet";
+  action: React.ReactNode;
+}) {
+  const accents = {
+    cyan: "border-cyan-300/20 bg-cyan-300/[0.035] text-cyan-200",
+    emerald: "border-emerald-300/20 bg-emerald-300/[0.035] text-emerald-200",
+    violet: "border-violet-300/20 bg-violet-300/[0.035] text-violet-200",
+  };
+
+  return (
+    <article className={`flex min-h-[21rem] flex-col border p-6 ${accents[accent]}`}>
+      <div className="flex h-11 w-11 items-center justify-center rounded-full border border-current/20 bg-black/20">
+        <Icon className="h-5 w-5" />
+      </div>
+      <p className="mt-7 font-mono text-[10px] font-semibold tracking-[0.18em] opacity-70">{eyebrow}</p>
+      <h3 className="mt-3 text-xl font-semibold text-white">{title}</h3>
+      <p className="mt-3 flex-1 text-sm leading-6 text-white/55">{copy}</p>
+      <div className="mt-7">{action}</div>
+    </article>
+  );
+}
+
+function ContactField({
+  label,
+  name,
+  type = "text",
+  required = false,
+}: {
+  label: string;
+  name: string;
+  type?: string;
+  required?: boolean;
+}) {
+  return (
+    <label className="block space-y-2 text-sm font-medium text-white/80">
+      <span>{label}</span>
+      <Input
+        name={name}
+        type={type}
+        required={required}
+        className="border-white/12 bg-black/25 text-white placeholder:text-white/30"
+      />
+    </label>
   );
 }
 

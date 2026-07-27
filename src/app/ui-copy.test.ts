@@ -104,7 +104,7 @@ describe("requested UI copy and navigation", () => {
     expect(home).toContain("Agent");
     expect(home).toContain("Reputation");
     expect(home).toContain("/brand/kleros-white.svg");
-    expect(home).toContain("Trusted by");
+    expect(home).toContain("Kleros secured tools are trusted by");
     expect(home).toContain("/brand/trusted/european-commission.svg");
     expect(home).toContain("/brand/trusted/thomson-reuters.svg");
     expect(home).toContain("/brand/trusted/bpifrance.svg");

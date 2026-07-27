@@ -189,7 +189,7 @@ export default function HomePage() {
             aria-label="Organizations and universities that have worked with Kleros"
           >
             <p className="text-[10px] font-semibold uppercase tracking-[0.42em] text-white/35 sm:text-[11px]">
-              Trusted by
+              Kleros secured tools are trusted by
             </p>
 
             <div className="mt-8 flex w-full items-center justify-center gap-x-2 sm:gap-x-8 lg:gap-x-16">
