@@ -1,6 +1,6 @@
 # Ethereum mainnet Verified Agents registry
 
-Use these constants for KSCORE routing. Read every mutable value live before relying on it.
+Use these constants for Agent Reputation by Kleros routing. Read every mutable value live before relying on it.
 
 | Field | Value |
 | --- | --- |

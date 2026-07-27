@@ -148,8 +148,14 @@ export default function HomePage() {
       <main className="container mx-auto max-w-[1200px] px-5 py-12 sm:px-8 sm:py-16 lg:py-20">
         <section className="pb-16 pt-8 sm:pb-20 sm:pt-12 lg:pb-24 lg:pt-16">
           <div className="mx-auto max-w-5xl text-center">
-            <h1 className="text-[clamp(3.25rem,8vw,6.75rem)] font-black leading-[0.94] tracking-[-0.065em] text-white">
-              The trust layer for AI agents.
+            <h1
+              className="text-[clamp(3.25rem,8vw,6.75rem)] leading-[0.94] tracking-[-0.055em]"
+              style={{ fontFamily: "var(--font-agent-reputation)" }}
+            >
+              <span className="block font-medium text-[#f8fafc] sm:inline">Agent</span>{" "}
+              <span className="block bg-gradient-to-br from-[#8be7ff] via-[#55d6ff] to-[#4db8ff] bg-clip-text font-semibold text-transparent drop-shadow-[0_0_24px_rgba(85,214,255,0.14)] sm:inline">
+                Reputation
+              </span>
             </h1>
           </div>
 

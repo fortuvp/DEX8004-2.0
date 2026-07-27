@@ -31,7 +31,7 @@ function parseFreshParam(value: string | null): boolean {
   return normalized === "1" || normalized === "true" || normalized === "yes";
 }
 
-function getFeedbackScore(agent: AgentWithDetails | null | undefined): number {
+function getFeedbackValue(agent: AgentWithDetails | null | undefined): number {
   if (!agent) return -1;
   const totalFeedback = Number.parseInt(agent.totalFeedback || "0", 10) || 0;
   return Math.max(totalFeedback, agent.feedback?.length || 0);
@@ -144,7 +144,7 @@ export async function GET(req: Request) {
     ]);
 
     const curateHasBetterFeedback =
-      curateFallback?.agent && getFeedbackScore(curateFallback.agent) > getFeedbackScore(resolved.agent);
+      curateFallback?.agent && getFeedbackValue(curateFallback.agent) > getFeedbackValue(resolved.agent);
     const preferredAgent = curateHasBetterFeedback ? curateFallback?.agent || null : resolved.agent;
     const secondaryAgent = curateHasBetterFeedback ? resolved.agent : curateFallback?.agent || null;
     const bestResolvedAgent = preferredAgent

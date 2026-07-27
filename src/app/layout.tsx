@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Inter } from "next/font/google";
+import { Geist_Mono, Inter, Sora } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Web3Provider } from "@/components/web3/web3-provider";
@@ -18,12 +18,19 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const agentReputationSans = Sora({
+  variable: "--font-agent-reputation",
+  subsets: ["latin"],
+  weight: ["500", "600"],
+});
+
 export const metadata: Metadata = {
   title: {
-    default: "KSCORE | Verifiable Trust for AI Agents",
-    template: "%s · KSCORE",
+    default: "Agent Reputation by Kleros | Verifiable Trust for AI Agents",
+    template: "%s · Agent Reputation by Kleros",
   },
-  description: "Discover, collateralize, and evaluate ERC-8004 agents through open, Kleros-backed registries.",
+  description:
+    "Agent Reputation by Kleros helps platforms discover, collateralize, and evaluate ERC-8004 agents through open registries.",
 };
 
 export default function RootLayout({
@@ -35,12 +42,12 @@ export default function RootLayout({
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <meta name="llms" content="/llms.txt" />
-        <link rel="alternate" type="text/markdown" href="/llms.txt" title="KSCORE LLM index" />
-        <link rel="alternate" type="text/markdown" href="/llms-full.txt" title="KSCORE complete agent guide" />
-        <link rel="agent-skill" type="text/markdown" href="/SKILL.md" title="KSCORE agent skill" />
+        <link rel="alternate" type="text/markdown" href="/llms.txt" title="Agent Reputation by Kleros LLM index" />
+        <link rel="alternate" type="text/markdown" href="/llms-full.txt" title="Agent Reputation by Kleros complete agent guide" />
+        <link rel="agent-skill" type="text/markdown" href="/SKILL.md" title="Agent Reputation by Kleros agent skill" />
       </head>
       <body
-        className={`${appSans.variable} ${geistMono.variable} antialiased`}
+        className={`${appSans.variable} ${geistMono.variable} ${agentReputationSans.variable} antialiased`}
       >
         <ThemeProvider
           attribute="class"

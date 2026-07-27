@@ -5,7 +5,7 @@ import { Bot, ChevronDown, Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { KScoreLogo } from "@/components/brand/kscore-logo";
+import { AgentReputationLogo } from "@/components/brand/agent-reputation-logo";
 import { useVerificationEnvironment } from "@/components/verification-environment-provider";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -66,12 +66,14 @@ export function Navbar() {
           <Brand href={withEnvironment("/")} />
 
           <div className="flex min-w-0 items-center gap-1">
-            <VerificationEnvironmentSelector environment={environment} onChange={setEnvironment} compact />
+            <div className="hidden sm:block">
+              <VerificationEnvironmentSelector environment={environment} onChange={setEnvironment} compact />
+            </div>
             <Link
               href={withEnvironment("/my-agents")}
               aria-label="My agents"
               title="My agents"
-              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition ${
+              className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-md transition sm:inline-flex ${
                 isActive(pathname, "/my-agents")
                   ? "bg-white/10 text-white"
                   : "text-white/62 hover:bg-white/[0.06] hover:text-white"
@@ -104,6 +106,33 @@ export function Navbar() {
                       {link.label}
                     </MobileNavLink>
                   ))}
+                  <MobileNavLink href={withEnvironment("/my-agents")} active={isActive(pathname, "/my-agents")}>
+                    My agents
+                  </MobileNavLink>
+                  <div className="my-2 border-t border-white/[0.08] sm:hidden" />
+                  <div className="px-3 py-2 sm:hidden">
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/38">
+                      Verification registry
+                    </div>
+                    <div className="mt-2 grid grid-cols-2 gap-1">
+                      {(["testnet", "mainnet"] as const).map((option) => (
+                        <button
+                          key={option}
+                          type="button"
+                          aria-label={`Use ${option === "mainnet" ? "Mainnet" : "Testnet"} registry`}
+                          aria-pressed={environment === option}
+                          onClick={() => setEnvironment(option)}
+                          className={`h-8 rounded-md text-xs font-medium transition ${
+                            environment === option
+                              ? "bg-cyan-300/[0.1] text-cyan-100"
+                              : "text-white/52 hover:bg-white/[0.05] hover:text-white"
+                          }`}
+                        >
+                          {option === "mainnet" ? "Mainnet" : "Testnet"}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                   <div className="my-2 border-t border-white/[0.08]" />
                   <MobileNavLink href="/docs" active={isActive(pathname, "/docs")}>
                     Guide
@@ -125,12 +154,12 @@ function Brand({ href, className = "" }: { href: string; className?: string }) {
   return (
     <Link
       href={href}
-      aria-label="KSCORE home"
+      aria-label="Agent Reputation by Kleros home"
+      title="Agent Reputation by Kleros"
       className={`flex shrink-0 items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/45 ${className}`}
     >
-      <KScoreLogo
-        markClassName="h-6 w-6 sm:h-7 sm:w-7"
-        wordmarkClassName="h-3 w-auto sm:h-3.5"
+      <AgentReputationLogo
+        textClassName="text-[11px] min-[360px]:text-sm sm:text-[18px]"
       />
     </Link>
   );

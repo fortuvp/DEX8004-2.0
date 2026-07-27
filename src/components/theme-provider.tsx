@@ -13,7 +13,7 @@ export function ThemeProvider({
       defaultTheme="dark"
       enableSystem={false}
       forcedTheme="dark"
-      storageKey="kscore-theme"
+      storageKey="agent-reputation-theme"
     >
       {children}
     </NextThemesProvider>

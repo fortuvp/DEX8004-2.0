@@ -38,10 +38,10 @@ const connectors = [
           projectId: wcProjectId,
           showQrModal: true,
           metadata: {
-            name: "KSCORE",
-            description: "ERC-8004 Agents Explorer Demo",
+            name: "Agent Reputation by Kleros",
+            description: "Open reputation and verification for ERC-8004 agents",
             url: appOrigin,
-            icons: [`${appOrigin}/favicon.ico`],
+            icons: [`${appOrigin}/icon.svg`],
           },
         }),
       ]

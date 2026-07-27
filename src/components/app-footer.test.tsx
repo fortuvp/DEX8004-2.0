@@ -13,6 +13,10 @@ describe("AppFooter", () => {
   it("preserves the verification environment and omits Compare", () => {
     render(<AppFooter />);
 
+    expect(screen.getByRole("link", { name: "Agent Reputation by Kleros home" })).toHaveAttribute(
+      "href",
+      "/?verificationEnvironment=mainnet"
+    );
     expect(screen.getByRole("link", { name: "Verified Agents" })).toHaveAttribute(
       "href",
       "/verified?verificationEnvironment=mainnet"

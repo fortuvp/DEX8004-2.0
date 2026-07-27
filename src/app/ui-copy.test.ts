@@ -84,25 +84,24 @@ describe("requested UI copy and navigation", () => {
     const skills = source("src/app/skills/page.tsx");
     const skillsGuide = source("src/components/agent-skills-guide.tsx");
 
-    expect(docs).toContain("KSCORE step-by-step guide");
+    expect(docs).toContain("Agent Reputation by Kleros step-by-step guide");
     expect(docs).toContain("Press <strong>Submit your agent</strong>");
     expect(docs).toContain("<strong>Report abuse</strong>");
     expect(docs).toContain("Press <strong>Start withdraw</strong>");
     expect(docs).toContain('href="/skills"');
     expect(skills).toContain("Guide &amp; Skills");
-    expect(skillsGuide).toContain("Read ${entryUrl} and follow it before interacting with KSCORE.");
+    expect(skillsGuide).toContain("Read ${entryUrl} and follow it before interacting with Agent Reputation by Kleros.");
     expect(skillsGuide).toContain("/llms-full.txt");
     expect(faq).toContain("Removed means a successful challenge and dispute");
     expect(faq).toContain("unchallenged voluntary withdrawal returns the locked stake");
     expect(faq).toContain("Challenging is not guaranteed profit");
   });
 
-  it("shows the KSCORE brand only in the homepage header", () => {
+  it("uses the Agent Reputation wordmark as the homepage heading", () => {
     const home = source("src/app/page.tsx");
 
-    expect(home).not.toContain('import { KScoreLogo }');
-    expect(home).not.toContain("<KScoreLogo");
-    expect(home).toContain("The trust layer for AI agents.");
+    expect(home).toContain(">Agent</span>");
+    expect(home).toContain("Reputation");
   });
 
   it("provides a keyboard skip link across the app", () => {

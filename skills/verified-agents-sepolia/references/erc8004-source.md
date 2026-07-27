@@ -1,6 +1,6 @@
 # ERC-8004 source-chain routing
 
-Select the ERC-8004 source chain independently from the KSCORE verification registry. Never merge agents that share a numeric ID across different chains.
+Select the ERC-8004 source chain independently from the Agent Reputation by Kleros verification registry. Never merge agents that share a numeric ID across different chains.
 
 ## Supported source registries
 

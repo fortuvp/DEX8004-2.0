@@ -1,12 +1,12 @@
-# KSCORE
+# Agent Reputation by Kleros
 
 [ERC-8004](https://8004.org) · [Registration Guide](https://github.com/erc-8004/best-practices/blob/main/Registration.md) · [Reputation Guide](https://github.com/erc-8004/best-practices/blob/main/Reputation.md) · [Agent0 SDK](https://sdk.ag0.xyz/)
 
-[![Project](https://img.shields.io/badge/Project-KSCORE-cyan)](#)
+[![Project](https://img.shields.io/badge/Project-Agent_Reputation_by_Kleros-cyan)](#)
 
 ---
 
-A demo application for exploring autonomous AI agents registered on the ERC-8004 protocol. Built as a learning resource for developers wanting to integrate with the ERC-8004 agent registry.
+Agent Reputation by Kleros is an open application for discovering, collateralizing, and evaluating autonomous AI agents registered through ERC-8004.
 
 Maintainer: fortuvp
 

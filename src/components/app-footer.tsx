@@ -3,7 +3,7 @@
 import { ArrowUpRight, Bot, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
-import { KScoreLogo } from "@/components/brand/kscore-logo";
+import { AgentReputationLogo } from "@/components/brand/agent-reputation-logo";
 import { useVerificationEnvironment } from "@/components/verification-environment-provider";
 
 const GROUPS = [
@@ -50,13 +50,14 @@ export function AppFooter() {
           <div className="max-w-md">
             <Link
               href={withEnvironment("/")}
-              aria-label="KSCORE home"
+              aria-label="Agent Reputation by Kleros home"
               className="inline-flex items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/45"
             >
-              <KScoreLogo markClassName="h-10 w-10" wordmarkClassName="h-5 w-auto" />
+              <AgentReputationLogo textClassName="text-[26px] sm:text-[30px]" />
             </Link>
             <p className="mt-4 text-sm leading-6 text-white/52">
-              Open registry infrastructure for discovering, collateralizing, and evaluating ERC-8004 agents.
+              Agent Reputation by Kleros provides open registry infrastructure for discovering, collateralizing,
+              and evaluating ERC-8004 agents.
             </p>
 
             <a

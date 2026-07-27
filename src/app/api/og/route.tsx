@@ -8,7 +8,6 @@ export async function GET(request: Request) {
   const subtitle = searchParams.get("subtitle") || "Trust-aware discovery";
   const network = searchParams.get("network") || "multi-chain";
   const quality = searchParams.get("quality") || "-";
-  const logoUrl = new URL("/brand/kscore-mark.svg", request.url).toString();
 
   return new ImageResponse(
     (
@@ -26,13 +25,12 @@ export async function GET(request: Request) {
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 28, fontWeight: 700 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={logoUrl} width="46" height="46" alt="" />
-          <div style={{ display: "flex", alignItems: "baseline" }}>
-            <span style={{ color: "#2389ff" }}>K</span>
-            <span style={{ color: "rgba(255,255,255,0.9)" }}>SCORE Explorer</span>
-          </div>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 8, fontSize: 30 }}>
+          <span style={{ color: "#f8fafc", fontWeight: 500 }}>Agent</span>
+          <span style={{ color: "#55d6ff", fontWeight: 700 }}>Reputation</span>
+          <span style={{ marginLeft: 8, color: "rgba(255,255,255,0.5)", fontSize: 18, fontWeight: 500 }}>
+            by Kleros
+          </span>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div style={{ fontSize: 64, lineHeight: 1.05, fontWeight: 800, maxWidth: 980 }}>{title}</div>

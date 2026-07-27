@@ -4,7 +4,8 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Guide",
-  description: "Step-by-step instructions for finding, submitting, reporting, and withdrawing KSCORE agents.",
+  description:
+    "Step-by-step instructions for finding, submitting, reporting, and withdrawing agents with Agent Reputation by Kleros.",
 };
 
 type DocLink = { href: string; label: string };
@@ -72,7 +73,7 @@ export default function DocsPage() {
         <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] border-r border-white/[0.07] px-5 py-9 lg:block">
           <Link href="/docs" className="flex items-center gap-2 text-sm font-semibold text-white">
             <FileText className="h-4 w-4 text-cyan-200" aria-hidden="true" />
-            KSCORE Guide
+            Agent Reputation by Kleros Guide
           </Link>
           <nav aria-label="Guide navigation" className="mt-8 space-y-7">
             {DOC_NAV.map((group) => (
@@ -109,7 +110,7 @@ export default function DocsPage() {
           </nav>
 
           <div className="mt-6 border-b border-white/[0.08] pb-9">
-            <h1 className="text-3xl font-semibold tracking-[-0.035em] text-white sm:text-4xl">KSCORE step-by-step guide</h1>
+            <h1 className="text-3xl font-semibold tracking-[-0.035em] text-white sm:text-4xl">Agent Reputation by Kleros step-by-step guide</h1>
             <p className="mt-4 max-w-2xl text-base leading-7 text-white/58">
               Choose a task, press the named button, and follow the wallet prompts shown on screen.
             </p>
@@ -207,7 +208,7 @@ export default function DocsPage() {
           <GuideSection id="agents" title="AI agent files">
             <ActionSteps>
               <ActionStep number="1">Press <strong>Skills</strong> in the header to open the machine-readable instructions.</ActionStep>
-              <ActionStep number="2">Choose Mainnet or Sepolia, then copy the displayed prompt into the agent that will use KSCORE.</ActionStep>
+              <ActionStep number="2">Choose Mainnet or Sepolia, then copy the displayed prompt into the agent that will use Agent Reputation by Kleros.</ActionStep>
               <ActionStep number="3">Use <strong>SKILL.md</strong> for the short entry point or <strong>llms-full.txt</strong> for the complete local reference.</ActionStep>
             </ActionSteps>
             <PrimaryLink href="/skills" label="Open Skills" />

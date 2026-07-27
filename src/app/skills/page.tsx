@@ -6,7 +6,8 @@ import { AgentSkillsGuide } from "@/components/agent-skills-guide";
 
 export const metadata: Metadata = {
   title: "Skills",
-  description: "Local machine-readable instructions for AI agents using KSCORE Verified Agents.",
+  description:
+    "Local machine-readable instructions for AI agents using the Verified Agents registries in Agent Reputation by Kleros.",
 };
 
 export default function SkillsPage() {

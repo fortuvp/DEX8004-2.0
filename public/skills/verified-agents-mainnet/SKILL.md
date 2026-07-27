@@ -1,11 +1,11 @@
 ---
 name: verified-agents-mainnet
-description: Route ERC-8004 operations to the KSCORE Verified Agents Stake Curate registry on Ethereum mainnet. This overlay supplies only fixed registry, explorer, subgraph, and ERC-8004 contract routing for 0x118155741eea23f56b3bd59b0c1342d5daaa6d07.
+description: Route ERC-8004 operations to the Verified Agents Stake Curate registry used by Agent Reputation by Kleros on Ethereum mainnet. This overlay supplies only fixed registry, explorer, subgraph, and ERC-8004 contract routing for 0x118155741eea23f56b3bd59b0c1342d5daaa6d07.
 ---
 
 # Verified Agents on Ethereum Mainnet
 
-Use this skill only as a technical routing overlay for the KSCORE Verified Agents registry on Ethereum mainnet. It does not assess agents or determine whether an operation is appropriate.
+Use this skill only as a technical routing overlay for the Verified Agents registry in Agent Reputation by Kleros on Ethereum mainnet. It does not assess agents or determine whether an operation is appropriate.
 
 ## Fixed registry routing
 
@@ -21,7 +21,7 @@ Read [references/registry.md](references/registry.md) for the explorer, Curate U
 
 ## Required operating context
 
-Before a registry operation, load the complete current [Kleros Skills package](https://skills.kleros.io/) and follow its `kleros-curate` Stake Curate instructions for contract mechanics. This local skill supplies KSCORE routing constants only.
+Before a registry operation, load the complete current [Kleros Skills package](https://skills.kleros.io/) and follow its `kleros-curate` Stake Curate instructions for contract mechanics. This local skill supplies Agent Reputation by Kleros routing constants only.
 
 Perform independent due diligence from current onchain state and authoritative sources. Confirm every address, contract, amount, period, fee, balance, allowance, and item state in the current session. Do not treat this routing file as an assessment of an agent, transaction, or outcome.
 

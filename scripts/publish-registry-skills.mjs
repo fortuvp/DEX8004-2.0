@@ -141,12 +141,12 @@ for (const name of skillNames) {
 
 const publicSkill = `---
 name: verified-agents
-description: Discover and route the registry-specific KSCORE Verified Agents skills for the Stake Curate registries on Sepolia and Ethereum mainnet. These overlays provide fixed technical routing constants only.
+description: Discover and route the registry-specific Verified Agents skills for Agent Reputation by Kleros on Sepolia and Ethereum mainnet. These overlays provide fixed technical routing constants only.
 ---
 
-# KSCORE Verified Agents skills
+# Agent Reputation by Kleros: Verified Agents skills
 
-Use these local skills to select the correct KSCORE registry, explorer, indexed endpoint, and ERC-8004 source contracts. They do not assess agents or determine whether an operation is appropriate.
+Use these local skills to select the correct Agent Reputation by Kleros registry, explorer, indexed endpoint, and ERC-8004 source contracts. They do not assess agents or determine whether an operation is appropriate.
 
 ## Operating context
 
@@ -166,9 +166,9 @@ ${skillMetadata
   .join("\n")}
 `;
 
-const llmsText = `# KSCORE Verified Agents
+const llmsText = `# Agent Reputation by Kleros: Verified Agents
 
-> Agent-readable technical routing for the KSCORE Stake Curate registries.
+> Agent-readable technical routing for the Agent Reputation by Kleros Stake Curate registries.
 
 ## Operating context
 
@@ -179,7 +179,7 @@ Load the complete current Kleros Skills package before any registry operation:
 - Curate operations: ${klerosSkillsSourceUrl}/blob/master/kleros-curate/SKILL.md
 - Stake Curate operations: ${klerosSkillsSourceUrl}/blob/master/kleros-curate/references/stake-curate.md
 
-Use the upstream package for contract mechanics. Use the KSCORE skills below only for the fixed registry, explorer, indexed endpoint, and ERC-8004 contract routing. Perform independent due diligence using live onchain state and authoritative sources.
+Use the upstream package for contract mechanics. Use the Agent Reputation by Kleros skills below only for the fixed registry, explorer, indexed endpoint, and ERC-8004 contract routing. Perform independent due diligence using live onchain state and authoritative sources.
 
 ## Registry skills
 

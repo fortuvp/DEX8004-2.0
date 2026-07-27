@@ -1,6 +1,6 @@
-# KSCORE Verified Agents
+# Agent Reputation by Kleros: Verified Agents
 
-> Agent-readable technical routing for the KSCORE Stake Curate registries.
+> Agent-readable technical routing for the Agent Reputation by Kleros Stake Curate registries.
 
 ## Operating context
 
@@ -11,12 +11,12 @@ Load the complete current Kleros Skills package before any registry operation:
 - Curate operations: https://github.com/kleros/kleros-skills/blob/master/kleros-curate/SKILL.md
 - Stake Curate operations: https://github.com/kleros/kleros-skills/blob/master/kleros-curate/references/stake-curate.md
 
-Use the upstream package for contract mechanics. Use the KSCORE skills below only for the fixed registry, explorer, indexed endpoint, and ERC-8004 contract routing. Perform independent due diligence using live onchain state and authoritative sources.
+Use the upstream package for contract mechanics. Use the Agent Reputation by Kleros skills below only for the fixed registry, explorer, indexed endpoint, and ERC-8004 contract routing. Perform independent due diligence using live onchain state and authoritative sources.
 
 ## Registry skills
 
-- [Verified Agents · Sepolia](/skills/verified-agents-sepolia/SKILL.md): Route ERC-8004 operations to the KSCORE Verified Agents Stake Curate registry on Ethereum Sepolia. This overlay supplies only fixed registry, explorer, subgraph, and ERC-8004 contract routing for 0x3162df9669affa8b6b6ff2147afa052249f00447. Installable bundle: /skills/verified-agents-sepolia.tar.gz
-- [Verified Agents · Mainnet](/skills/verified-agents-mainnet/SKILL.md): Route ERC-8004 operations to the KSCORE Verified Agents Stake Curate registry on Ethereum mainnet. This overlay supplies only fixed registry, explorer, subgraph, and ERC-8004 contract routing for 0x118155741eea23f56b3bd59b0c1342d5daaa6d07. Installable bundle: /skills/verified-agents-mainnet.tar.gz
+- [Verified Agents · Sepolia](/skills/verified-agents-sepolia/SKILL.md): Route ERC-8004 operations to the Verified Agents Stake Curate registry used by Agent Reputation by Kleros on Ethereum Sepolia. This overlay supplies only fixed registry, explorer, subgraph, and ERC-8004 contract routing for 0x3162df9669affa8b6b6ff2147afa052249f00447. Installable bundle: /skills/verified-agents-sepolia.tar.gz
+- [Verified Agents · Mainnet](/skills/verified-agents-mainnet/SKILL.md): Route ERC-8004 operations to the Verified Agents Stake Curate registry used by Agent Reputation by Kleros on Ethereum mainnet. This overlay supplies only fixed registry, explorer, subgraph, and ERC-8004 contract routing for 0x118155741eea23f56b3bd59b0c1342d5daaa6d07. Installable bundle: /skills/verified-agents-mainnet.tar.gz
 
 Sepolia registry (chain 11155111): 0x3162df9669affa8b6b6ff2147afa052249f00447
 Ethereum mainnet registry (chain 1): 0x118155741eea23f56b3bd59b0c1342d5daaa6d07

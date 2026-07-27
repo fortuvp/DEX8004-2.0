@@ -4,16 +4,16 @@
     {
       "name": "verified-agents-sepolia",
       "type": "archive",
-      "description": "Route ERC-8004 operations to the KSCORE Verified Agents Stake Curate registry on Ethereum Sepolia. This overlay supplies only fixed registry, explorer, subgraph, and ERC-8004 contract routing for 0x3162df9669affa8b6b6ff2147afa052249f00447.",
+      "description": "Route ERC-8004 operations to the Verified Agents Stake Curate registry used by Agent Reputation by Kleros on Ethereum Sepolia. This overlay supplies only fixed registry, explorer, subgraph, and ERC-8004 contract routing for 0x3162df9669affa8b6b6ff2147afa052249f00447.",
       "url": "/skills/verified-agents-sepolia.tar.gz",
-      "digest": "sha256:8d1cbaed98c9026f6c4438ae2b656ab4d116a98962060b5dcb1140b8991f6a8f"
+      "digest": "sha256:08f53d454d31bca9dd3e6f6d9ced7132cbcc0276ddc15e8fa27c74bf6fa1298e"
     },
     {
       "name": "verified-agents-mainnet",
       "type": "archive",
-      "description": "Route ERC-8004 operations to the KSCORE Verified Agents Stake Curate registry on Ethereum mainnet. This overlay supplies only fixed registry, explorer, subgraph, and ERC-8004 contract routing for 0x118155741eea23f56b3bd59b0c1342d5daaa6d07.",
+      "description": "Route ERC-8004 operations to the Verified Agents Stake Curate registry used by Agent Reputation by Kleros on Ethereum mainnet. This overlay supplies only fixed registry, explorer, subgraph, and ERC-8004 contract routing for 0x118155741eea23f56b3bd59b0c1342d5daaa6d07.",
       "url": "/skills/verified-agents-mainnet.tar.gz",
-      "digest": "sha256:63b3882a041ac728033e9ea721290444d7950f9353e3196203dcfb021072b220"
+      "digest": "sha256:8b6f458c3cc0254e95e40a91a8729d0be9e81180f0f3cd2c2343749210019023"
     }
   ]
 }
