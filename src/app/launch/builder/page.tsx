@@ -14,6 +14,7 @@ import {
   Loader2,
   LockKeyhole,
   Plus,
+  RotateCcw,
   Rocket,
   ShieldCheck,
   Trash2,
@@ -181,6 +182,15 @@ export default function StakeCurateBuilderPage() {
 
   function goBack() {
     setStep((current) => Math.max(1, current - 1));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function resetBuilder() {
+    window.localStorage.removeItem(storageKey);
+    setState(createPgtcrBuilderState(supportedChainId, address || ""));
+    setStep(1);
+    setDeployed(null);
+    toast.success("List creation reset.");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -433,7 +443,19 @@ export default function StakeCurateBuilderPage() {
               A guided permissionless deployment. Stake Curate is the only list type enabled in this builder.
             </p>
           </div>
-          <ConnectButton />
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              className="border-white/15 bg-transparent text-white/65 hover:bg-white/5 hover:text-white"
+              onClick={resetBuilder}
+              disabled={Boolean(uploading) || deploying}
+            >
+              <RotateCcw className="h-4 w-4" />
+              Reset
+            </Button>
+            <ConnectButton />
+          </div>
         </div>
 
         <div className="mt-8 grid gap-2 sm:grid-cols-3">
