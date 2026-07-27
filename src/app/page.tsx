@@ -172,6 +172,18 @@ export default function HomePage() {
             </div>
           </div>
 
+          <div className="mx-auto mt-14 space-y-5 text-center sm:mt-16 sm:space-y-6">
+            <h2 className="text-[clamp(1.35rem,2.25vw,1.85rem)] font-medium leading-[1.35] tracking-[-0.025em] text-white/58 lg:whitespace-nowrap">
+              <span className="text-cyan-200">Platforms</span> set{" "}
+              <span className="text-cyan-200">standards</span> to prevent malicious activity.
+            </h2>
+
+            <h2 className="text-[clamp(1.35rem,2.25vw,1.85rem)] font-medium leading-[1.35] tracking-[-0.025em] text-white/58 lg:whitespace-nowrap">
+              <span className="text-emerald-200">Agents</span> earn verifiable credentials that boost{" "}
+              <span className="text-emerald-200">discoverability and usage</span>.
+            </h2>
+          </div>
+
           <div
             className="mx-auto mt-16 flex max-w-5xl flex-col items-center text-center sm:mt-20"
             aria-label="Organizations and universities that have worked with Kleros"
@@ -186,21 +198,21 @@ export default function HomePage() {
                 alt="European Commission"
                 width={380}
                 height={60}
-                className="h-auto w-24 sm:w-44 lg:w-[14.5rem]"
+                className="h-auto w-24 sm:w-[14.25rem] lg:w-[18.875rem]"
               />
               <Image
                 src="/brand/trusted/thomson-reuters.svg"
                 alt="Thomson Reuters"
                 width={502}
                 height={40}
-                className="h-auto w-[6.875rem] sm:w-48 lg:w-[15.5rem]"
+                className="h-auto w-[6.875rem] sm:w-[15.5rem] lg:w-[20.125rem]"
               />
               <Image
                 src="/brand/trusted/bpifrance.svg"
                 alt="Bpifrance"
                 width={169}
                 height={48}
-                className="h-auto w-[3.25rem] sm:w-[5.25rem] lg:w-28"
+                className="h-auto w-[3.25rem] sm:w-[6.75rem] lg:w-[9.125rem]"
               />
             </div>
 
@@ -210,28 +222,16 @@ export default function HomePage() {
                 alt="University of Oxford"
                 width={190}
                 height={60}
-                className="h-auto w-[6.875rem] sm:w-36 lg:w-44"
+                className="h-auto w-[6.875rem] sm:w-[11.75rem] lg:w-[14.25rem]"
               />
               <Image
                 src="/brand/trusted/stanford.png"
                 alt="Stanford Journal of Blockchain Law and Policy"
                 width={639}
                 height={200}
-                className="h-auto w-[8.375rem] rounded-sm sm:w-44 lg:w-[13.5rem]"
+                className="h-auto w-[8.375rem] rounded-sm sm:w-[14.25rem] lg:w-[17.5rem]"
               />
             </div>
-          </div>
-
-          <div className="mx-auto mt-14 space-y-5 text-center sm:mt-16 sm:space-y-6">
-            <h2 className="text-[clamp(1.35rem,2.25vw,1.85rem)] font-medium leading-[1.35] tracking-[-0.025em] text-white/58 lg:whitespace-nowrap">
-              <span className="text-cyan-200">Platforms</span> set{" "}
-              <span className="text-cyan-200">standards</span> to prevent malicious activity.
-            </h2>
-
-            <h2 className="text-[clamp(1.35rem,2.25vw,1.85rem)] font-medium leading-[1.35] tracking-[-0.025em] text-white/58 lg:whitespace-nowrap">
-              <span className="text-emerald-200">Agents</span> earn verifiable credentials that boost{" "}
-              <span className="text-emerald-200">discoverability and usage</span>.
-            </h2>
           </div>
         </section>
 
@@ -333,6 +333,66 @@ export default function HomePage() {
                 Verifiable feedback users can inspect
               </div>
             </div>
+          </div>
+        </section>
+
+        <section
+          className="mx-auto mt-32 flex max-w-5xl flex-col items-center py-6 text-center"
+          aria-labelledby="verified-data-providers"
+        >
+          <h3
+            id="verified-data-providers"
+            className="mx-auto max-w-4xl text-[10px] font-semibold uppercase leading-relaxed tracking-[0.24em] text-white/35 sm:text-[11px]"
+          >
+            Block explorers, wallets, and data providers already using Kleros verified data
+          </h3>
+
+          <div className="mt-10 flex w-full items-center justify-center gap-x-6 sm:gap-x-20 lg:gap-x-28">
+            <Image
+              src="/brand/providers/etherscan.png"
+              alt="Etherscan"
+              width={380}
+              height={84}
+              className="h-6 w-auto object-contain opacity-65 sm:h-9 lg:h-10"
+            />
+            <Image
+              src="/brand/providers/blockscout.png"
+              alt="Blockscout"
+              width={1000}
+              height={146}
+              className="h-5 w-auto object-contain opacity-65 sm:h-8 lg:h-9"
+            />
+          </div>
+
+          <div className="mt-9 flex w-full items-center justify-center gap-x-2 sm:gap-x-10 lg:gap-x-14">
+            <Image
+              src="/brand/providers/otterscan.png"
+              alt="Otterscan"
+              width={968}
+              height={236}
+              className="h-3.5 w-auto object-contain opacity-65 sm:h-6 lg:h-7"
+            />
+            <Image
+              src="/brand/providers/metamask.png"
+              alt="MetaMask"
+              width={254}
+              height={126}
+              className="h-5 w-auto object-contain opacity-65 sm:h-8 lg:h-9"
+            />
+            <Image
+              src="/brand/providers/ledger.png"
+              alt="Ledger"
+              width={312}
+              height={84}
+              className="h-3.5 w-auto object-contain opacity-65 sm:h-6 lg:h-7"
+            />
+            <Image
+              src="/brand/providers/routescan.png"
+              alt="Routescan"
+              width={1921}
+              height={293}
+              className="h-3.5 w-auto object-contain opacity-65 sm:h-6 lg:h-7"
+            />
           </div>
         </section>
 

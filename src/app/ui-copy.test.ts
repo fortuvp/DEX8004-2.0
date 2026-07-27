@@ -110,6 +110,14 @@ describe("requested UI copy and navigation", () => {
     expect(home).toContain("/brand/trusted/bpifrance.svg");
     expect(home).toContain("/brand/trusted/oxford.svg");
     expect(home).toContain("/brand/trusted/stanford.png");
+    expect(home).toContain("Block explorers, wallets, and data providers already using Kleros verified data");
+    expect(home).toContain("/brand/providers/etherscan.png");
+    expect(home).toContain("/brand/providers/blockscout.png");
+    expect(home).toContain("/brand/providers/otterscan.png");
+    expect(home).toContain("/brand/providers/metamask.png");
+    expect(home).toContain("/brand/providers/ledger.png");
+    expect(home).toContain("/brand/providers/routescan.png");
+    expect(home).not.toContain("/brand/providers/openscan.png");
   });
 
   it("provides a keyboard skip link across the app", () => {
