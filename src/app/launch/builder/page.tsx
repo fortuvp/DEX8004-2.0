@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
+  CircleHelp,
   Check,
   ChevronDown,
   ExternalLink,
@@ -16,6 +17,7 @@ import {
   Rocket,
   ShieldCheck,
   Trash2,
+  WalletCards,
 } from "lucide-react";
 import { decodeEventLog, isAddress, parseUnits } from "viem";
 import { useAccount, useChainId, usePublicClient, useWriteContract } from "wagmi";
@@ -23,24 +25,32 @@ import { toast } from "sonner";
 
 import { ConnectButton } from "@/components/web3/connect-button";
 import { useVerificationEnvironment } from "@/components/verification-environment-provider";
+import { ATLAS_ROLES, useAtlasBuilder } from "@/components/atlas-builder-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { PERMANENT_GTCR_FACTORY_ABI } from "@/lib/abi/permanent-gtcr-factory";
 import { ERC20_ABI } from "@/lib/abi/erc20";
 import { executeConfirmedTransaction } from "@/lib/confirmed-transaction";
-import { uploadFileToIpfs, uploadJsonToIpfs } from "@/lib/ipfs";
 import {
+  HIDDEN_VOTE_COURT_ID,
   PGTCR_COLUMN_TYPES,
   PGTCR_FACTORY_CONFIG,
   buildPgtcrMetaEvidence,
   createPgtcrBuilderState,
+  encodeKlerosExtraData,
+  normalizeJurorCount,
   type PgtcrBuilderState,
   type PgtcrColumn,
   type PgtcrColumnType,
 } from "@/lib/pgtcr-factory";
 
-const IDENTIFIER_TYPES = new Set<PgtcrColumnType>(["address", "text", "GTCR address"]);
+const IDENTIFIER_TYPES = new Set<PgtcrColumnType>(["address", "text"]);
 const STEP_LABELS = ["List & policy", "Item schema", "Review & deploy"] as const;
 
 function isSupportedChainId(chainId: number): chainId is keyof typeof PGTCR_FACTORY_CONFIG {
@@ -76,7 +86,7 @@ function validateStep(step: number, state: PgtcrBuilderState): string | null {
     if (!identifiers.length) return "Mark at least one field as the unique identifier.";
     if (identifiers.length > 5) return "Stake Curate supports at most five identifier fields.";
     if (identifiers.some((column) => !IDENTIFIER_TYPES.has(column.type))) {
-      return "Identifier fields must be an address, short text, or Curate list address.";
+      return "Identifier fields must be an address or short text.";
     }
     if (!isAddress(state.tokenAddress)) return "Enter a valid ERC-20 stake token address.";
     if (asNonNegativeNumber(state.submissionMinDeposit) === null) return "Enter a valid minimum stake.";
@@ -85,8 +95,9 @@ function validateStep(step: number, state: PgtcrBuilderState): string | null {
   if (step === 3) {
     if (!isAddress(state.governorAddress)) return "Enter a valid governor address.";
     if (!isAddress(state.arbitratorAddress)) return "Enter a valid arbitrator address.";
-    if (!/^0x(?:[0-9a-fA-F]{2})*$/.test(state.arbitratorExtraData)) {
-      return "Arbitrator extra data must be a valid hex value.";
+    const jurors = Number(state.numberOfJurors);
+    if (!Number.isInteger(jurors) || jurors < 1 || jurors > 33 || jurors % 2 === 0) {
+      return "Choose an odd initial juror count from 1 to 33.";
     }
     const settings = [
       state.submissionPeriodDuration,
@@ -113,6 +124,12 @@ export default function StakeCurateBuilderPage() {
   const walletChainId = useChainId();
   const publicClient = usePublicClient({ chainId: supportedChainId });
   const { writeContractAsync } = useWriteContract();
+  const {
+    isVerified: isAtlasVerified,
+    isSigningIn: isAtlasSigningIn,
+    authoriseUser,
+    uploadFile: uploadFileToAtlas,
+  } = useAtlasBuilder();
   const [step, setStep] = React.useState(1);
   const [state, setState] = React.useState<PgtcrBuilderState>(() => createPgtcrBuilderState(11155111));
   const [storageReady, setStorageReady] = React.useState(false);
@@ -135,7 +152,7 @@ export default function StakeCurateBuilderPage() {
     }
     const config = PGTCR_FACTORY_CONFIG[supportedChainId];
     next.arbitratorAddress = config.arbitratorAddress;
-    next.arbitratorExtraData = config.arbitratorExtraData;
+    next.numberOfJurors = String(normalizeJurorCount(next.numberOfJurors));
     if (!next.governorAddress && address) next.governorAddress = address;
     setState(next);
     setStep(1);
@@ -167,15 +184,37 @@ export default function StakeCurateBuilderPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  async function signInToAtlas() {
+    if (!isConnected || !address) {
+      toast.error("Connect your wallet before signing in to Atlas.");
+      return;
+    }
+    try {
+      toast.message("Sign the SIWE message in your wallet.");
+      await authoriseUser();
+      toast.success("Signed in to Kleros Atlas.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Atlas sign-in failed.");
+    }
+  }
+
   async function handleUpload(kind: "logo" | "policy", file?: File) {
     if (!file) return;
+    if (!isAtlasVerified) {
+      toast.error("Sign in to Kleros Atlas before uploading.");
+      return;
+    }
     if (kind === "logo" && !file.type.startsWith("image/")) {
       toast.error("The logo must be an image.");
       return;
     }
     setUploading(kind);
     try {
-      const uri = await uploadFileToIpfs(file, { operation: "evidence" });
+      const uri = await uploadFileToAtlas(
+        file,
+        kind === "logo" ? ATLAS_ROLES.logo : ATLAS_ROLES.policy
+      );
+      if (!uri) throw new Error("Atlas did not return an IPFS path. Sign in and try again.");
       update(kind === "logo" ? "tcrLogo" : "tcrPrimaryDocument", uri);
       toast.success(kind === "logo" ? "Logo uploaded to IPFS." : "Policy uploaded to IPFS.");
     } catch (error) {
@@ -227,6 +266,10 @@ export default function StakeCurateBuilderPage() {
       toast.error("Connect the wallet that will deploy this list.");
       return;
     }
+    if (!isAtlasVerified) {
+      toast.error("Sign in to Kleros Atlas before deploying.");
+      return;
+    }
     if (walletChainId !== supportedChainId) {
       toast.error(`Switch your wallet to ${deployment.chainName}.`);
       return;
@@ -256,11 +299,14 @@ export default function StakeCurateBuilderPage() {
       ]);
       if (Number(decimals) > 255) throw new Error("The stake token returned invalid decimals.");
 
-      toast.message("Uploading the final list policy to IPFS…");
-      const metaEvidenceUri = await uploadJsonToIpfs(buildPgtcrMetaEvidence(state), {
-        operation: "evidence",
-        filename: "meta-evidence.json",
-      });
+      toast.message("Uploading the final list policy through Kleros Atlas…");
+      const metaEvidenceFile = new File(
+        [JSON.stringify(buildPgtcrMetaEvidence(state))],
+        "meta-evidence.json",
+        { type: "application/json" }
+      );
+      const metaEvidenceUri = await uploadFileToAtlas(metaEvidenceFile, ATLAS_ROLES.curateItemFile);
+      if (!metaEvidenceUri) throw new Error("Atlas did not return the meta-evidence IPFS path.");
 
       const factory = PGTCR_FACTORY_CONFIG[supportedChainId];
       const periods = [
@@ -288,7 +334,7 @@ export default function StakeCurateBuilderPage() {
               functionName: "deploy",
               args: [
                 state.arbitratorAddress as `0x${string}`,
-                state.arbitratorExtraData,
+                encodeKlerosExtraData(state.numberOfJurors),
                 metaEvidenceUri,
                 state.governorAddress as `0x${string}`,
                 tokenAddress,
@@ -427,6 +473,10 @@ export default function StakeCurateBuilderPage() {
                 update={update}
                 uploading={uploading}
                 onUpload={handleUpload}
+                atlasVerified={isAtlasVerified}
+                atlasSigningIn={isAtlasSigningIn}
+                walletConnected={isConnected}
+                onAtlasSignIn={signInToAtlas}
               />
             ) : null}
             {step === 2 ? (
@@ -446,6 +496,7 @@ export default function StakeCurateBuilderPage() {
                 chainName={deployment.chainName}
                 onEnvironmentChange={setEnvironment}
                 walletReady={Boolean(isConnected && walletChainId === supportedChainId)}
+                atlasVerified={isAtlasVerified}
               />
             ) : null}
 
@@ -463,12 +514,22 @@ export default function StakeCurateBuilderPage() {
                 <Button type="button" className="bg-cyan-300 text-[#041014] hover:bg-cyan-200" onClick={goNext}>
                   Continue <ArrowRight />
                 </Button>
+              ) : isConnected && walletChainId === supportedChainId && !isAtlasVerified ? (
+                <Button
+                  type="button"
+                  className="bg-cyan-300 text-[#041014] hover:bg-cyan-200"
+                  onClick={signInToAtlas}
+                  disabled={isAtlasSigningIn}
+                >
+                  {isAtlasSigningIn ? <Loader2 className="animate-spin" /> : <WalletCards />}
+                  {isAtlasSigningIn ? "Signing in…" : "Sign in to Atlas"}
+                </Button>
               ) : (
                 <Button
                   type="button"
                   className="bg-cyan-300 text-[#041014] hover:bg-cyan-200"
                   onClick={deploy}
-                  disabled={deploying || !isConnected || walletChainId !== supportedChainId}
+                  disabled={deploying || !isConnected || walletChainId !== supportedChainId || !isAtlasVerified}
                 >
                   {deploying ? <Loader2 className="animate-spin" /> : <Rocket />}
                   {deploying ? "Deploying…" : "Deploy Stake Curate list"}
@@ -488,7 +549,18 @@ export default function StakeCurateBuilderPage() {
             <div className="border border-white/10 p-5">
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/35">Saved locally</p>
               <p className="mt-2 text-xs leading-5 text-white/50">
-                Your draft stays in this browser for {deployment.chainName}. Files and final metadata are uploaded to IPFS.
+                Your draft stays in this browser for {deployment.chainName}. Atlas uploads authenticated files and final metadata to IPFS.
+              </p>
+            </div>
+            <div className={`border p-5 ${isAtlasVerified ? "border-emerald-300/20 bg-emerald-300/[0.035]" : "border-amber-300/20 bg-amber-300/[0.035]"}`}>
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm font-semibold">Atlas uploads</p>
+                <Badge className={isAtlasVerified ? "border-emerald-300/25 bg-emerald-300/10 text-emerald-100" : "border-amber-300/25 bg-amber-300/10 text-amber-100"}>
+                  {isAtlasVerified ? "SIGNED IN" : "SIWE REQUIRED"}
+                </Badge>
+              </div>
+              <p className="mt-2 text-xs leading-5 text-white/50">
+                Files and deployment metadata use Kleros Atlas with wallet authentication.
               </p>
             </div>
           </aside>
@@ -503,17 +575,29 @@ function StepOne({
   update,
   uploading,
   onUpload,
+  atlasVerified,
+  atlasSigningIn,
+  walletConnected,
+  onAtlasSignIn,
 }: {
   state: PgtcrBuilderState;
   update: <K extends keyof PgtcrBuilderState>(key: K, value: PgtcrBuilderState[K]) => void;
   uploading: "logo" | "policy" | null;
   onUpload: (kind: "logo" | "policy", file?: File) => void;
+  atlasVerified: boolean;
+  atlasSigningIn: boolean;
+  walletConnected: boolean;
+  onAtlasSignIn: () => void;
 }) {
   return (
     <div>
       <StepHeading number="01" title="Name the certificate" copy="Set the public identity and the policy every listed agent must satisfy." />
       <div className="mt-8 space-y-6">
-        <Field label="List name" hint={`${state.tcrTitle.length}/40`}>
+        <Field
+          label="List name"
+          hint={`${state.tcrTitle.length}/40`}
+          help="The public name shown in Curate, wallets, explorers, and interfaces that display this certificate."
+        >
           <Input
             value={state.tcrTitle}
             maxLength={40}
@@ -522,7 +606,11 @@ function StepOne({
             className="border-white/12 bg-black/20 text-white"
           />
         </Field>
-        <Field label="Description" hint={`${state.tcrDescription.length}/255`}>
+        <Field
+          label="Description"
+          hint={`${state.tcrDescription.length}/255`}
+          help="Explain who qualifies, what the certificate signals, and what users may safely infer from membership."
+        >
           <textarea
             value={state.tcrDescription}
             maxLength={255}
@@ -536,20 +624,30 @@ function StepOne({
           <UploadField
             icon={ImageIcon}
             label="Certificate logo"
-            accept="image/*"
+            help="The public PNG or SVG used to identify this certificate. Atlas validates and uploads it to IPFS."
+            accept=".png,.svg,image/png,image/svg+xml"
             value={state.tcrLogo}
             busy={uploading === "logo"}
             onValueChange={(value) => update("tcrLogo", value)}
             onFile={(file) => onUpload("logo", file)}
+            atlasVerified={atlasVerified}
+            atlasSigningIn={atlasSigningIn}
+            walletConnected={walletConnected}
+            onAtlasSignIn={onAtlasSignIn}
           />
           <UploadField
             icon={FileText}
             label="Policy document"
-            accept=".pdf,.md,.txt,.doc,.docx"
+            help="The acceptance policy challengers and Hidden Vote jurors will use when evaluating an entry."
+            accept=".pdf,application/pdf"
             value={state.tcrPrimaryDocument}
             busy={uploading === "policy"}
             onValueChange={(value) => update("tcrPrimaryDocument", value)}
             onFile={(file) => onUpload("policy", file)}
+            atlasVerified={atlasVerified}
+            atlasSigningIn={atlasSigningIn}
+            walletConnected={walletConnected}
+            onAtlasSignIn={onAtlasSignIn}
           />
         </div>
       </div>
@@ -574,10 +672,16 @@ function StepTwo({
     <div>
       <StepHeading number="02" title="Define a list entry" copy="Choose the information an agent must submit and the token staked with each request." />
       <div className="mt-8 grid gap-5 sm:grid-cols-2">
-        <Field label="Item name">
+        <Field
+          label="Item name"
+          help="The singular noun used throughout the registry, for example agent, strategy, or operator."
+        >
           <Input value={state.itemName} maxLength={20} onChange={(event) => update("itemName", event.target.value)} className="border-white/12 bg-black/20 text-white" />
         </Field>
-        <Field label="Plural">
+        <Field
+          label="Plural"
+          help="The plural form used in list headings and instructions, for example agents or strategies."
+        >
           <Input value={state.itemNamePlural} maxLength={20} onChange={(event) => update("itemNamePlural", event.target.value)} className="border-white/12 bg-black/20 text-white" />
         </Field>
       </div>
@@ -585,7 +689,10 @@ function StepTwo({
       <div className="mt-8 space-y-4">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <h3 className="text-sm font-semibold">Submission fields</h3>
+            <h3 className="flex items-center gap-2 text-sm font-semibold">
+              Submission fields
+              <HelpTip text="These fields define the data encoded in every list entry. Their order also controls how entries are displayed." />
+            </h3>
             <p className="mt-1 text-xs text-white/45">At least one address or short-text field must uniquely identify each entry.</p>
           </div>
           <Button type="button" size="sm" variant="outline" onClick={addColumn} className="border-white/15 bg-white/[0.03]">
@@ -595,10 +702,16 @@ function StepTwo({
         {state.columns.map((column, index) => (
           <div key={index} className="border border-white/10 bg-black/15 p-4">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={`Field ${index + 1} label`}>
+              <Field
+                label={`Field ${index + 1} label`}
+                help="The public name submitters see for this piece of evidence or identity data."
+              >
                 <Input value={column.label} onChange={(event) => updateColumn(index, { label: event.target.value })} className="border-white/12 bg-black/20 text-white" />
               </Field>
-              <Field label="Type">
+              <Field
+                label="Type"
+                help="Controls how Curate validates, encodes, and displays the submitted value."
+              >
                 <select
                   value={column.type}
                   onChange={(event) => updateColumn(index, { type: event.target.value as PgtcrColumnType })}
@@ -610,11 +723,19 @@ function StepTwo({
                 </select>
               </Field>
             </div>
-            <Field label="Help text" className="mt-4">
+            <Field
+              label="Help text"
+              className="mt-4"
+              help="Tell submitters exactly what to provide and how jurors should interpret it."
+            >
               <Input value={column.description} onChange={(event) => updateColumn(index, { description: event.target.value })} className="border-white/12 bg-black/20 text-white" />
             </Field>
             {column.type === "file" ? (
-              <Field label="Allowed file types" className="mt-4">
+              <Field
+                label="Allowed file types"
+                className="mt-4"
+                help="Space-separated extensions accepted for this field, without dots."
+              >
                 <Input
                   value={column.allowedFileTypes || ""}
                   placeholder="pdf png json"
@@ -624,16 +745,19 @@ function StepTwo({
               </Field>
             ) : null}
             <div className="mt-4 flex items-center justify-between">
-              <label className={`inline-flex items-center gap-2 text-xs ${IDENTIFIER_TYPES.has(column.type) ? "text-white/65" : "text-white/25"}`}>
-                <input
-                  type="checkbox"
-                  checked={column.isIdentifier}
-                  disabled={!IDENTIFIER_TYPES.has(column.type)}
-                  onChange={(event) => updateColumn(index, { isIdentifier: event.target.checked })}
-                  className="accent-cyan-300"
-                />
-                Unique identifier
-              </label>
+              <div className={`inline-flex items-center gap-2 text-xs ${IDENTIFIER_TYPES.has(column.type) ? "text-white/65" : "text-white/25"}`}>
+                <label className="inline-flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={column.isIdentifier}
+                    disabled={!IDENTIFIER_TYPES.has(column.type)}
+                    onChange={(event) => updateColumn(index, { isIdentifier: event.target.checked })}
+                    className="accent-cyan-300"
+                  />
+                  <span className="border-b border-dotted border-current/45">Unique identifier</span>
+                </label>
+                <HelpTip text="Identifier fields are combined to prevent duplicate entries. Use stable values such as an agent address or canonical ID." />
+              </div>
               <Button type="button" size="sm" variant="ghost" className="text-white/35 hover:text-red-200" onClick={() => removeColumn(index)}>
                 <Trash2 /> Remove
               </Button>
@@ -643,7 +767,11 @@ function StepTwo({
       </div>
 
       <div className="mt-8 grid gap-5 border-t border-white/10 pt-8 sm:grid-cols-[1.4fr_0.6fr]">
-        <Field label="ERC-20 stake token" hint="Must exist on the selected network">
+        <Field
+          label="ERC-20 stake token"
+          hint="Selected network"
+          help="The token submitters and challengers deposit. The builder verifies the contract and reads its symbol and decimals before deployment."
+        >
           <Input
             value={state.tokenAddress}
             placeholder="0x…"
@@ -651,7 +779,10 @@ function StepTwo({
             className="border-white/12 bg-black/20 font-mono text-xs text-white"
           />
         </Field>
-        <Field label="Minimum stake">
+        <Field
+          label="Minimum stake"
+          help="The base token deposit required to request inclusion. It must be high enough to cover dispute incentives without blocking legitimate submissions."
+        >
           <Input
             type="number"
             min="0"
@@ -673,6 +804,7 @@ function StepThree({
   chainName,
   onEnvironmentChange,
   walletReady,
+  atlasVerified,
 }: {
   state: PgtcrBuilderState;
   update: <K extends keyof PgtcrBuilderState>(key: K, value: PgtcrBuilderState[K]) => void;
@@ -680,16 +812,57 @@ function StepThree({
   chainName: string;
   onEnvironmentChange: (environment: "testnet" | "mainnet") => void;
   walletReady: boolean;
+  atlasVerified: boolean;
 }) {
-  const settings: Array<{ key: keyof PgtcrBuilderState; label: string; suffix: string }> = [
-    { key: "submissionPeriodDuration", label: "Submission challenge period", suffix: "hours" },
-    { key: "reinclusionPeriodDuration", label: "Reinclusion period", suffix: "hours" },
-    { key: "withdrawingPeriodDuration", label: "Withdrawal period", suffix: "hours" },
-    { key: "arbitrationParamsCooldown", label: "Arbitration settings cooldown", suffix: "hours" },
-    { key: "challengeStakeMultiplier", label: "Challenge base deposit", suffix: "%" },
-    { key: "sharedStakeMultiplier", label: "Shared appeal stake", suffix: "%" },
-    { key: "winnerStakeMultiplier", label: "Winner appeal stake", suffix: "%" },
-    { key: "loserStakeMultiplier", label: "Loser appeal stake", suffix: "%" },
+  const settings: Array<{ key: keyof PgtcrBuilderState; label: string; suffix: string; help: string }> = [
+    {
+      key: "submissionPeriodDuration",
+      label: "Submission challenge period",
+      suffix: "hours",
+      help: "How long a new entry remains challengeable before it becomes accepted.",
+    },
+    {
+      key: "reinclusionPeriodDuration",
+      label: "Reinclusion period",
+      suffix: "hours",
+      help: "The delay before a removed entry can request inclusion again.",
+    },
+    {
+      key: "withdrawingPeriodDuration",
+      label: "Withdrawal period",
+      suffix: "hours",
+      help: "How long an accepted entry must wait after announcing a withdrawal.",
+    },
+    {
+      key: "arbitrationParamsCooldown",
+      label: "Arbitration settings cooldown",
+      suffix: "hours",
+      help: "The notice period before governor changes to arbitration settings take effect.",
+    },
+    {
+      key: "challengeStakeMultiplier",
+      label: "Challenge base deposit",
+      suffix: "%",
+      help: "The extra stake a challenger posts on top of the arbitration cost.",
+    },
+    {
+      key: "sharedStakeMultiplier",
+      label: "Shared appeal stake",
+      suffix: "%",
+      help: "Appeal stake when the prior round has no winner, such as a refusal to arbitrate.",
+    },
+    {
+      key: "winnerStakeMultiplier",
+      label: "Winner appeal stake",
+      suffix: "%",
+      help: "Appeal stake required from the side that won the previous round.",
+    },
+    {
+      key: "loserStakeMultiplier",
+      label: "Loser appeal stake",
+      suffix: "%",
+      help: "Appeal stake required from the side that lost the previous round.",
+    },
   ];
 
   return (
@@ -697,7 +870,10 @@ function StepThree({
       <StepHeading number="03" title="Review and deploy" copy="Confirm the chain, ownership, policy, and economic settings before opening your wallet." />
 
       <div className="mt-8">
-        <p className="text-sm font-semibold">Deployment network</p>
+        <p className="flex items-center gap-2 text-sm font-semibold">
+          Deployment network
+          <HelpTip text="Sepolia is for testing. Ethereum mainnet creates a permanent production registry and uses real funds." />
+        </p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <button
             type="button"
@@ -725,29 +901,80 @@ function StepThree({
         <ReviewItem label="Entries" value={`${state.itemNamePlural} · ${state.columns.length} field${state.columns.length === 1 ? "" : "s"}`} />
         <ReviewItem label="Minimum stake" value={`${state.submissionMinDeposit} token units`} />
         <ReviewItem label="Wallet" value={walletReady ? "Connected to correct network" : "Connect or switch network"} tone={walletReady ? "good" : "warning"} />
+        <ReviewItem label="Atlas" value={atlasVerified ? "SIWE authenticated" : "Sign-in required for IPFS"} tone={atlasVerified ? "good" : "warning"} />
+        <ReviewItem label="Court" value={`Curate Hidden Vote · ID ${HIDDEN_VOTE_COURT_ID}`} />
       </div>
 
       <div className="mt-7 grid gap-5 sm:grid-cols-2">
-        <Field label="Governor address" hint="Can change registry parameters">
+        <Field
+          label="Governor address"
+          hint="Registry administrator"
+          help="The address allowed to update registry parameters after the configured cooldown. Use a multisig for production when possible."
+        >
           <Input
             value={state.governorAddress}
             onChange={(event) => update("governorAddress", event.target.value.trim())}
             className="border-white/12 bg-black/20 font-mono text-xs text-white"
           />
         </Field>
-        <Field label="Kleros arbitrator">
+        <Field
+          label="Kleros arbitrator"
+          help="The deployed Kleros arbitrator contract for the selected chain. This is fixed to the official address."
+        >
           <Input value={state.arbitratorAddress} readOnly className="border-white/12 bg-white/[0.025] font-mono text-xs text-white/55" />
         </Field>
       </div>
 
+      <div className="mt-7 grid gap-5 border border-violet-300/18 bg-violet-300/[0.035] p-5 sm:grid-cols-2">
+        <Field
+          label="Court"
+          hint="Fixed"
+          help="All disputes are routed to Curate Hidden Vote, court ID 19. The court is encoded as the first 32-byte word of arbitrator extra data."
+        >
+          <Input
+            value={`Curate Hidden Vote (ID ${HIDDEN_VOTE_COURT_ID})`}
+            readOnly
+            className="border-violet-300/15 bg-black/20 text-violet-100/75"
+          />
+        </Field>
+        <Field
+          label="Initial jurors"
+          hint="Odd · 1–33"
+          help="The jurors drawn in the first dispute round. More jurors increase arbitration costs and required deposits. Curate recommends 3 for standard cases."
+        >
+          <Input
+            type="number"
+            min="1"
+            max="33"
+            step="2"
+            value={state.numberOfJurors}
+            onChange={(event) => update("numberOfJurors", event.target.value)}
+            onBlur={(event) => update("numberOfJurors", String(normalizeJurorCount(event.target.value)))}
+            className="border-violet-300/15 bg-black/20 text-white"
+          />
+        </Field>
+        <div className="sm:col-span-2">
+          <p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-white/35">
+            Encoded arbitrator extra data
+            <HelpTip text="This read-only value is generated from court ID 19 and the selected odd juror count. It is passed directly to the Kleros arbitrator." />
+          </p>
+          <code className="mt-2 block break-all border border-white/8 bg-black/25 p-3 font-mono text-[10px] leading-5 text-white/45">
+            {encodeKlerosExtraData(state.numberOfJurors)}
+          </code>
+        </div>
+      </div>
+
       <details className="group mt-7 border border-white/10 bg-black/10">
         <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-4 text-sm font-semibold">
-          Advanced dispute settings
+          <span className="flex items-center gap-2">
+            Advanced dispute settings
+            <HelpTip text="These values control challenge timing and appeal incentives. Defaults match the standard Stake Curate permanent-list flow." />
+          </span>
           <ChevronDown className="h-4 w-4 text-white/40 transition group-open:rotate-180" />
         </summary>
         <div className="grid gap-5 border-t border-white/10 p-4 sm:grid-cols-2">
           {settings.map((setting) => (
-            <Field key={setting.key} label={setting.label} hint={setting.suffix}>
+            <Field key={setting.key} label={setting.label} hint={setting.suffix} help={setting.help}>
               <Input
                 type="number"
                 min="0"
@@ -782,18 +1009,23 @@ function StepHeading({ number, title, copy }: { number: string; title: string; c
 function Field({
   label,
   hint,
+  help,
   className = "",
   children,
 }: {
   label: string;
   hint?: string;
+  help: string;
   className?: string;
   children: React.ReactNode;
 }) {
   return (
     <label className={`block space-y-2 ${className}`}>
       <span className="flex items-center justify-between gap-3 text-sm font-medium text-white/75">
-        {label}
+        <span className="flex items-center gap-2">
+          <span className="border-b border-dotted border-white/25">{label}</span>
+          <HelpTip text={help} />
+        </span>
         {hint ? <span className="text-[10px] font-normal text-white/30">{hint}</span> : null}
       </span>
       {children}
@@ -804,29 +1036,55 @@ function Field({
 function UploadField({
   icon: Icon,
   label,
+  help,
   accept,
   value,
   busy,
   onValueChange,
   onFile,
+  atlasVerified,
+  atlasSigningIn,
+  walletConnected,
+  onAtlasSignIn,
 }: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
+  help: string;
   accept: string;
   value: string;
   busy: boolean;
   onValueChange: (value: string) => void;
   onFile: (file?: File) => void;
+  atlasVerified: boolean;
+  atlasSigningIn: boolean;
+  walletConnected: boolean;
+  onAtlasSignIn: () => void;
 }) {
   return (
     <div className="border border-white/10 bg-black/15 p-4">
       <Icon className="h-5 w-5 text-cyan-200" />
-      <p className="mt-3 text-sm font-semibold">{label}</p>
-      <label className="mt-4 flex h-9 cursor-pointer items-center justify-center rounded-md border border-white/15 bg-white/[0.035] text-xs font-medium text-white/65 transition hover:border-cyan-300/30 hover:text-white">
-        {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-        {busy ? "Uploading…" : "Choose file"}
-        <input type="file" accept={accept} className="sr-only" disabled={busy} onChange={(event) => onFile(event.target.files?.[0])} />
-      </label>
+      <p className="mt-3 flex items-center gap-2 text-sm font-semibold">
+        <span className="border-b border-dotted border-white/25">{label}</span>
+        <HelpTip text={help} />
+      </p>
+      {atlasVerified ? (
+        <label className="mt-4 flex h-9 cursor-pointer items-center justify-center rounded-md border border-white/15 bg-white/[0.035] text-xs font-medium text-white/65 transition hover:border-cyan-300/30 hover:text-white">
+          {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+          {busy ? "Uploading through Atlas…" : "Choose file"}
+          <input type="file" accept={accept} className="sr-only" disabled={busy} onChange={(event) => onFile(event.target.files?.[0])} />
+        </label>
+      ) : (
+        <Button
+          type="button"
+          variant="outline"
+          className="mt-4 w-full border-amber-300/20 bg-amber-300/[0.04] text-xs text-amber-100 hover:bg-amber-300/[0.08]"
+          disabled={!walletConnected || atlasSigningIn}
+          onClick={onAtlasSignIn}
+        >
+          {atlasSigningIn ? <Loader2 className="animate-spin" /> : <WalletCards />}
+          {!walletConnected ? "Connect wallet to upload" : atlasSigningIn ? "Signing in…" : "Sign in to Atlas"}
+        </Button>
+      )}
       <div className="my-3 flex items-center gap-3 text-[10px] text-white/25 before:h-px before:flex-1 before:bg-white/10 after:h-px after:flex-1 after:bg-white/10">OR</div>
       <Input
         value={value}
@@ -835,6 +1093,26 @@ function UploadField({
         className="border-white/12 bg-black/20 font-mono text-[11px] text-white"
       />
     </div>
+  );
+}
+
+function HelpTip({ text }: { text: string }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span
+          tabIndex={0}
+          role="button"
+          aria-label="More information"
+          className="inline-flex h-4 w-4 cursor-help items-center justify-center rounded-full text-white/35 outline-none transition hover:text-cyan-200 focus-visible:text-cyan-200 focus-visible:ring-1 focus-visible:ring-cyan-300/60"
+        >
+          <CircleHelp className="h-3.5 w-3.5" />
+        </span>
+      </TooltipTrigger>
+      <TooltipContent side="top" className="border-white/12 bg-[#0a1017] text-white/80">
+        {text}
+      </TooltipContent>
+    </Tooltip>
   );
 }
 

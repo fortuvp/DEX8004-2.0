@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   PGTCR_FACTORY_CONFIG,
+  PGTCR_COLUMN_TYPES,
   buildPgtcrMetaEvidence,
   createPgtcrBuilderState,
+  encodeKlerosExtraData,
+  normalizeJurorCount,
 } from "@/lib/pgtcr-factory";
 
 describe("Stake Curate factory configuration", () => {
@@ -48,5 +51,18 @@ describe("Stake Curate factory configuration", () => {
         titles: ["Yes, Keep It Included", "No, Remove It"],
       },
     });
+  });
+
+  it("encodes Hidden Vote court 19 followed by an odd initial juror count", () => {
+    expect(encodeKlerosExtraData(3)).toBe(
+      `0x${"13".padStart(64, "0")}${"3".padStart(64, "0")}`
+    );
+    expect(normalizeJurorCount(34)).toBe(33);
+    expect(normalizeJurorCount(8)).toBe(7);
+    expect(normalizeJurorCount(0)).toBe(1);
+  });
+
+  it("does not offer a nested Curate address field type", () => {
+    expect(PGTCR_COLUMN_TYPES.map((type) => type.value)).not.toContain("GTCR address");
   });
 });

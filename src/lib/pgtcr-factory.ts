@@ -4,7 +4,6 @@ export type PgtcrColumnType =
   | "number"
   | "text"
   | "boolean"
-  | "GTCR address"
   | "image"
   | "file"
   | "link"
@@ -30,7 +29,7 @@ export type PgtcrBuilderState = {
   submissionMinDeposit: string;
   governorAddress: string;
   arbitratorAddress: string;
-  arbitratorExtraData: `0x${string}`;
+  numberOfJurors: string;
   submissionPeriodDuration: string;
   reinclusionPeriodDuration: string;
   withdrawingPeriodDuration: string;
@@ -51,21 +50,18 @@ export const PGTCR_COLUMN_TYPES: ReadonlyArray<{ value: PgtcrColumnType; label: 
   { value: "link", label: "Link" },
   { value: "image", label: "Image" },
   { value: "file", label: "File" },
-  { value: "GTCR address", label: "Curate list address" },
 ] as const;
+
+export const HIDDEN_VOTE_COURT_ID = 19;
 
 export const PGTCR_FACTORY_CONFIG = {
   1: {
     factoryAddress: "0x69816b499b0ed9a60ac52cf2beb24827e5f13a89",
     arbitratorAddress: "0x988b3A538b618C7A603e1c11Ab82Cd16dbE28069",
-    arbitratorExtraData:
-      "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003",
   },
   11155111: {
     factoryAddress: "0x22a57cd65092da41c5c1dffad03594fffc28ce20",
     arbitratorAddress: "0x90992fb4e15ce0c59aeffb376460fda4ee19c879",
-    arbitratorExtraData:
-      "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
   },
 } as const;
 
@@ -96,7 +92,7 @@ export function createPgtcrBuilderState(
     submissionMinDeposit: "0.05",
     governorAddress,
     arbitratorAddress: config.arbitratorAddress,
-    arbitratorExtraData: config.arbitratorExtraData,
+    numberOfJurors: "3",
     submissionPeriodDuration: "84",
     reinclusionPeriodDuration: "12",
     withdrawingPeriodDuration: "84",
@@ -106,6 +102,20 @@ export function createPgtcrBuilderState(
     winnerStakeMultiplier: "100",
     loserStakeMultiplier: "200",
   };
+}
+
+export function normalizeJurorCount(value: string | number): number {
+  const parsed = Math.floor(Number(value));
+  if (!Number.isFinite(parsed)) return 3;
+  const bounded = Math.min(33, Math.max(1, parsed));
+  return bounded % 2 === 0 ? Math.max(1, bounded - 1) : bounded;
+}
+
+export function encodeKlerosExtraData(numberOfJurors: string | number): `0x${string}` {
+  const jurors = normalizeJurorCount(numberOfJurors);
+  return `0x${HIDDEN_VOTE_COURT_ID.toString(16).padStart(64, "0")}${jurors
+    .toString(16)
+    .padStart(64, "0")}`;
 }
 
 function articleFor(value: string): "a" | "an" {
