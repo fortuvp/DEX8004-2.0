@@ -41,7 +41,7 @@ export type PgtcrBuilderState = {
 };
 
 export const PGTCR_COLUMN_TYPES: ReadonlyArray<{ value: PgtcrColumnType; label: string }> = [
-  { value: "address", label: "Wallet address" },
+  { value: "address", label: "Address" },
   { value: "rich address", label: "Address with chain" },
   { value: "text", label: "Short text" },
   { value: "long text", label: "Long text" },
