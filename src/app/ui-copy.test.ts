@@ -48,6 +48,15 @@ describe("requested UI copy and navigation", () => {
     expect(reportDialog).toContain(': "Report"');
   });
 
+  it("warns list creators before and after permanent deployment", () => {
+    const builder = source("src/app/launch/builder/page.tsx");
+
+    expect(builder).toContain("Are you sure this list is ready?");
+    expect(builder).toContain("the stake token cannot be updated after list creation");
+    expect(builder).toContain("Save this registry address now");
+    expect(builder).toContain("Only the selected governor can make changes");
+  });
+
   it("keeps em dashes out of displayed and generated copy", () => {
     const emDash = String.fromCodePoint(0x2014);
     const checkedFiles = [

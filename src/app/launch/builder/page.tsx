@@ -1,13 +1,16 @@
 "use client";
 
 import * as React from "react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import Link from "next/link";
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   CircleHelp,
   Check,
   ChevronDown,
+  Copy,
   ExternalLink,
   FileText,
   ImageIcon,
@@ -27,6 +30,12 @@ import { ConnectButton } from "@/components/web3/connect-button";
 import { useVerificationEnvironment } from "@/components/verification-environment-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
   Tooltip,
@@ -129,6 +138,7 @@ export default function StakeCurateBuilderPage() {
   const [storageReady, setStorageReady] = React.useState(false);
   const [uploading, setUploading] = React.useState<"logo" | "policy" | null>(null);
   const [deploying, setDeploying] = React.useState(false);
+  const [deploymentReviewOpen, setDeploymentReviewOpen] = React.useState(false);
   const [deployed, setDeployed] = React.useState<{ address: `0x${string}`; hash: `0x${string}` } | null>(null);
 
   const storageKey = `agent-reputation.pgtcr-builder.${supportedChainId}`;
@@ -183,6 +193,7 @@ export default function StakeCurateBuilderPage() {
     setState(createPgtcrBuilderState(supportedChainId, address || ""));
     setStep(1);
     setDeployed(null);
+    setDeploymentReviewOpen(false);
     toast.success("List creation reset.");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -235,6 +246,41 @@ export default function StakeCurateBuilderPage() {
       return;
     }
     update("columns", state.columns.filter((_, columnIndex) => columnIndex !== index));
+  }
+
+  function reviewDeployment() {
+    const validationError = validateStep(1, state) || validateStep(2, state) || validateStep(3, state);
+    if (validationError) {
+      toast.error(validationError);
+      return;
+    }
+    if (!isConnected || !address) {
+      toast.error("Connect the wallet that will deploy this list.");
+      return;
+    }
+    if (walletChainId !== supportedChainId) {
+      toast.error(`Switch your wallet to ${deployment.chainName}.`);
+      return;
+    }
+    if (!publicClient) {
+      toast.error("No RPC client is available for this network.");
+      return;
+    }
+    setDeploymentReviewOpen(true);
+  }
+
+  async function confirmDeployment() {
+    setDeploymentReviewOpen(false);
+    await deploy();
+  }
+
+  async function copyRegistryAddress(registryAddress: string) {
+    try {
+      await navigator.clipboard.writeText(registryAddress);
+      toast.success("Registry address copied.");
+    } catch {
+      toast.error("Could not copy the registry address.");
+    }
   }
 
   async function deploy() {
@@ -368,9 +414,37 @@ export default function StakeCurateBuilderPage() {
             <p className="mx-auto mt-4 max-w-xl text-white/60">
               Your Stake Curate certificate list is live on {deployment.chainName}. You can now review it in Curate and start accepting submissions.
             </p>
-            <code className="mt-7 block break-all border border-white/10 bg-black/25 p-3 text-xs text-white/65">
-              {deployed.address}
-            </code>
+            <div className="mt-7 border border-amber-300/25 bg-amber-300/[0.055] p-4 text-left">
+              <div className="flex gap-3">
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-200" />
+                <div>
+                  <p className="text-sm font-semibold text-amber-100">Save this registry address now</p>
+                  <p className="mt-1 text-xs leading-5 text-amber-50/65">
+                    This is the public address of your list. If you lose it, you will need to recover it from the deployment transaction or ask the Kleros team for help.
+                  </p>
+                </div>
+              </div>
+              <code className="mt-4 block break-all border border-white/10 bg-black/25 p-3 text-xs text-white/75">
+                {deployed.address}
+              </code>
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-3 w-full border-amber-200/20 bg-amber-100/[0.04] text-amber-50 hover:bg-amber-100/[0.08]"
+                onClick={() => copyRegistryAddress(deployed.address)}
+              >
+                <Copy className="h-4 w-4" /> Copy registry address
+              </Button>
+            </div>
+            <div className="mt-4 border border-violet-300/20 bg-violet-300/[0.045] p-4 text-left">
+              <p className="text-sm font-semibold text-violet-100">Only the selected governor can make changes</p>
+              <p className="mt-1 text-xs leading-5 text-violet-50/60">
+                The governor below is the only address authorized to update mutable registry settings. Keep access to it secure.
+              </p>
+              <code className="mt-3 block break-all font-mono text-[11px] text-violet-100/70">
+                {state.governorAddress}
+              </code>
+            </div>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Button asChild className="bg-cyan-300 text-[#041014] hover:bg-cyan-200">
                 <a href={curateUrl} target="_blank" rel="noreferrer">
@@ -499,11 +573,11 @@ export default function StakeCurateBuilderPage() {
                 <Button
                   type="button"
                   className="bg-cyan-300 text-[#041014] hover:bg-cyan-200"
-                  onClick={deploy}
+                  onClick={reviewDeployment}
                   disabled={deploying || !isConnected || walletChainId !== supportedChainId}
                 >
                   {deploying ? <Loader2 className="animate-spin" /> : <Rocket />}
-                  {deploying ? "Deploying…" : "Deploy Stake Curate list"}
+                  {deploying ? "Deploying…" : "Review deployment"}
                 </Button>
               )}
             </div>
@@ -526,6 +600,15 @@ export default function StakeCurateBuilderPage() {
           </aside>
         </div>
       </main>
+
+      <DeploymentReviewDialog
+        open={deploymentReviewOpen}
+        onOpenChange={setDeploymentReviewOpen}
+        state={state}
+        chainName={deployment.chainName}
+        deploying={deploying}
+        onConfirm={confirmDeployment}
+      />
     </div>
   );
 }
@@ -714,7 +797,7 @@ function StepTwo({
         <Field
           label="ERC-20 stake token"
           hint="Selected network"
-          help="The token submitters and challengers deposit. The builder verifies the contract and reads its symbol and decimals before deployment."
+          help="The token submitters and challengers deposit. The builder verifies the contract before deployment. This token cannot be changed after the list is created."
         >
           <Input
             value={state.tokenAddress}
@@ -722,6 +805,12 @@ function StepTwo({
             onChange={(event) => update("tokenAddress", event.target.value.trim())}
             className="border-white/12 bg-black/20 font-mono text-xs text-white"
           />
+          <span className="flex gap-2 border border-amber-300/20 bg-amber-300/[0.045] px-3 py-2 text-xs leading-5 text-amber-100/75">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-200" />
+            <span>
+              <strong className="font-semibold text-amber-100">Permanent setting:</strong> the stake token cannot be updated after list creation. Verify the network and contract address carefully.
+            </span>
+          </span>
         </Field>
         <Field
           label="Minimum stake"
@@ -1033,6 +1122,125 @@ function HelpTip({ text }: { text: string }) {
         {text}
       </TooltipContent>
     </Tooltip>
+  );
+}
+
+export function DeploymentReviewDialog({
+  open,
+  onOpenChange,
+  state,
+  chainName,
+  deploying,
+  onConfirm,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  state: PgtcrBuilderState;
+  chainName: string;
+  deploying: boolean;
+  onConfirm: () => void;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        className="max-h-[92dvh] max-w-2xl rounded-2xl border-white/12 bg-[#090e15] p-0 text-white"
+        onEscapeKeyDown={(event) => {
+          if (deploying) event.preventDefault();
+        }}
+        onInteractOutside={(event) => {
+          if (deploying) event.preventDefault();
+        }}
+      >
+        <DialogHeader className="mb-0 border-b border-white/10 bg-gradient-to-br from-amber-300/[0.1] via-transparent to-transparent px-5 py-5 sm:px-6">
+          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-200">Final confirmation</p>
+          <DialogTitle className="text-xl sm:text-2xl">Are you sure this list is ready?</DialogTitle>
+          <DialogPrimitive.Description className="mt-2 max-w-xl text-sm leading-6 text-white/55">
+            Review the public list and permanent settings before opening your wallet.
+          </DialogPrimitive.Description>
+        </DialogHeader>
+
+        <div className="space-y-5 px-5 py-5 sm:px-6">
+          <section className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.025]">
+            <div className="border-b border-white/10 px-4 py-4">
+              <Badge className="border-cyan-300/20 bg-cyan-300/[0.08] text-cyan-100">{chainName}</Badge>
+              <h3 className="mt-3 text-xl font-semibold text-white">{state.tcrTitle}</h3>
+              <p className="mt-2 text-sm leading-6 text-white/55">{state.tcrDescription}</p>
+            </div>
+            <dl className="grid gap-px bg-white/[0.08] sm:grid-cols-2">
+              <DeploymentPreviewValue label="Entry schema" value={`${state.columns.length} field${state.columns.length === 1 ? "" : "s"} for ${state.itemNamePlural}`} />
+              <DeploymentPreviewValue label="Minimum stake" value={state.submissionMinDeposit} />
+              <DeploymentPreviewValue label="Stake token" value={state.tokenAddress} mono />
+              <DeploymentPreviewValue label="Governor" value={state.governorAddress} mono />
+              <DeploymentPreviewValue label="Court" value={`Curate Hidden Vote · ID ${HIDDEN_VOTE_COURT_ID}`} />
+              <DeploymentPreviewValue label="Initial jurors" value={state.numberOfJurors} />
+            </dl>
+          </section>
+
+          <div className="space-y-2">
+            <div className="flex gap-3 rounded-xl border border-amber-300/25 bg-amber-300/[0.055] p-3.5">
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-200" />
+              <div>
+                <p className="text-sm font-semibold text-amber-100">The stake token is permanent</p>
+                <p className="mt-1 text-xs leading-5 text-amber-50/60">
+                  It cannot be replaced after deployment. Confirm the token contract and selected network now.
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-3 rounded-xl border border-violet-300/20 bg-violet-300/[0.045] p-3.5">
+              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-violet-200" />
+              <div>
+                <p className="text-sm font-semibold text-violet-100">The governor controls future changes</p>
+                <p className="mt-1 text-xs leading-5 text-violet-50/60">
+                  Only the selected governor address can update mutable registry settings.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="sticky bottom-0 border-t border-white/10 bg-[#090e15]/95 px-5 py-4 backdrop-blur sm:px-6">
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button
+              type="button"
+              variant="outline"
+              className="border-white/15 bg-transparent text-white/70 hover:bg-white/5 hover:text-white"
+              onClick={() => onOpenChange(false)}
+              disabled={deploying}
+            >
+              Go back and edit
+            </Button>
+            <Button
+              type="button"
+              className="bg-cyan-300 text-[#041014] hover:bg-cyan-200 sm:min-w-44"
+              onClick={onConfirm}
+              disabled={deploying}
+            >
+              {deploying ? <Loader2 className="animate-spin" /> : <Rocket />}
+              {deploying ? "Deploying…" : "Yes, deploy this list"}
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function DeploymentPreviewValue({
+  label,
+  value,
+  mono = false,
+}: {
+  label: string;
+  value: string;
+  mono?: boolean;
+}) {
+  return (
+    <div className="min-w-0 bg-[#070b10] px-4 py-3">
+      <dt className="text-[10px] uppercase tracking-[0.12em] text-white/30">{label}</dt>
+      <dd className={`mt-1 break-all text-sm text-white/75 ${mono ? "font-mono text-[11px]" : ""}`}>
+        {value || "Not set"}
+      </dd>
+    </div>
   );
 }
 
