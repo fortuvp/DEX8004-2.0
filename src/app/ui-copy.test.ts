@@ -149,6 +149,15 @@ describe("requested UI copy and navigation", () => {
 
     expect(llms).not.toContain("localhost");
     expect(llms).toContain("/skills/verified-agents-mainnet/SKILL.md");
+    expect(llms).toContain(
+      "Agent Reputation certificates are purpose-specific, not general-purpose endorsements.",
+    );
+    expect(llms).toContain(
+      "skills, capabilities, evidence requirements, and criteria explicitly listed in the policy published by that certificate's issuer",
+    );
+    expect(llms).toContain(
+      'Never shorten that claim to "the agent is verified" without qualification.',
+    );
     expect(submitFlow).not.toContain("Agent&apos;s ERC-8004 network");
     expect(submissionBuilder).toContain('itemValues[key] = `eip155:${chain}:${address}`');
     expect(submitForm).toContain('id="summary-title"');

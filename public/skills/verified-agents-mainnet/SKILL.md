@@ -7,6 +7,12 @@ description: Route ERC-8004 operations to the Verified Agents Stake Curate regis
 
 Use this skill only as a technical routing overlay for the Verified Agents registry in Agent Reputation by Kleros on Ethereum mainnet. It does not assess agents or determine whether an operation is appropriate.
 
+## Certificate scope
+
+Agent Reputation certificates are purpose-specific, not general-purpose endorsements. A certificate attests only that an agent satisfied the skills, capabilities, evidence requirements, and criteria explicitly listed in the policy published by that certificate's issuer. It does not verify skills omitted from that policy or establish the agent's overall reliability, security, operator quality, suitability for unrelated tasks, or future behavior.
+
+Always read the live registry policy and identify its issuer before interpreting certificate status. Describe a listed agent as verified only for the policy-defined skills and scope. Never shorten that claim to "the agent is verified" without qualification. Nothing in this routing file broadens a certificate's meaning.
+
 ## Fixed registry routing
 
 | Field | Value |

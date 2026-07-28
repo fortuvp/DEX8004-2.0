@@ -1,4 +1,4 @@
 interface:
   display_name: "Verified Agents · Sepolia"
   short_description: "Route Sepolia Verified Agents operations"
-  default_prompt: "Use $verified-agents-sepolia for the fixed Sepolia registry and ERC-8004 routing constants, then perform current due diligence before preparing an operation."
+  default_prompt: "Use $verified-agents-sepolia for the fixed Sepolia registry and ERC-8004 routing constants, then perform current due diligence before preparing an operation. Treat certificate status as evidence only for the skills and criteria explicitly listed in the issuer's policy."

@@ -148,6 +148,12 @@ description: Discover and route the registry-specific Verified Agents skills for
 
 Use these local skills to select the correct Agent Reputation by Kleros registry, explorer, indexed endpoint, and ERC-8004 source contracts. They do not assess agents or determine whether an operation is appropriate.
 
+## Certificate scope
+
+Agent Reputation certificates are purpose-specific, not general-purpose endorsements. A certificate attests only that an agent satisfied the skills, capabilities, evidence requirements, and criteria explicitly listed in the policy published by that certificate's issuer. It does not verify skills omitted from that policy or establish the agent's overall reliability, security, operator quality, suitability for unrelated tasks, or future behavior.
+
+Always read the live registry policy and identify its issuer before interpreting certificate status. Describe a listed agent as verified only for the policy-defined skills and scope. Never shorten that claim to "the agent is verified" without qualification. Nothing in this routing file broadens a certificate's meaning.
+
 ## Operating context
 
 Before a registry operation, load the complete current [Kleros Skills package](${klerosSkillsUrl}) from its [source repository](${klerosSkillsSourceUrl}) and follow its \`kleros-curate\` Stake Curate instructions for contract mechanics.
@@ -169,6 +175,12 @@ ${skillMetadata
 const llmsText = `# Agent Reputation by Kleros: Verified Agents
 
 > Agent-readable technical routing for the Agent Reputation by Kleros Stake Curate registries.
+
+## Certificate scope
+
+Agent Reputation certificates are purpose-specific, not general-purpose endorsements. A certificate attests only that an agent satisfied the skills, capabilities, evidence requirements, and criteria explicitly listed in the policy published by that certificate's issuer. It does not verify skills omitted from that policy or establish the agent's overall reliability, security, operator quality, suitability for unrelated tasks, or future behavior.
+
+Always read the live registry policy and identify its issuer before interpreting certificate status. Describe a listed agent as verified only for the policy-defined skills and scope. Never shorten that claim to "the agent is verified" without qualification. Nothing in these routing files broadens a certificate's meaning.
 
 ## Operating context
 

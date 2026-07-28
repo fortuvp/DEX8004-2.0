@@ -2,6 +2,12 @@
 
 > Agent-readable technical routing for the Agent Reputation by Kleros Stake Curate registries.
 
+## Certificate scope
+
+Agent Reputation certificates are purpose-specific, not general-purpose endorsements. A certificate attests only that an agent satisfied the skills, capabilities, evidence requirements, and criteria explicitly listed in the policy published by that certificate's issuer. It does not verify skills omitted from that policy or establish the agent's overall reliability, security, operator quality, suitability for unrelated tasks, or future behavior.
+
+Always read the live registry policy and identify its issuer before interpreting certificate status. Describe a listed agent as verified only for the policy-defined skills and scope. Never shorten that claim to "the agent is verified" without qualification. Nothing in these routing files broadens a certificate's meaning.
+
 ## Operating context
 
 Load the complete current Kleros Skills package before any registry operation:
